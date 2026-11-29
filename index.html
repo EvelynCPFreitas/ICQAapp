@@ -29,12 +29,7 @@
 
     <!-- Listas globais para autocomplete (carregadas da planilha LDAP) -->
     <datalist id="lista-colaboradores"></datalist>
-    <datalist id="lista-team-leaders">
-        <option value="MIRELE MEDEIROS DO NASCIMENTO"></option>
-        <option value="GABRIEL RODRIGUES DE ASSUMPCAO"></option>
-        <option value="FLAUDISIA ALEXSANDRA DUARTE SILVA"></option>
-        <option value="BRAYCKSON DOS SANTOS LEAL"></option>
-    </datalist>
+    <datalist id="lista-team-leaders"></datalist>
 
     <div id="modal-login" class="fixed inset-0 bg-lightBg dark:bg-darkBg z-50 flex items-center justify-center p-4">
         <div class="bg-lightCard dark:bg-darkCard p-8 rounded-xl max-w-sm w-full dark:text-white shadow-xl border border-borderGray/30 text-center">
@@ -194,6 +189,9 @@
                 </div>
                 
                 <div class="flex justify-end mb-4 gap-2">
+                    <button id="btn-sincronizar-ldap" onclick="sincronizarNomesComPlanilha()" class="hidden px-4 py-2 bg-amber-600 text-white rounded text-sm font-bold flex items-center gap-2 shadow hover:bg-amber-700">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar Nomes/TLs
+                    </button>
                     <button onclick="exportarCycleSimplificado()" class="px-4 py-2 bg-green-600 text-white rounded text-sm font-bold flex items-center shadow hover:bg-green-700">
                         Baixar Cycle (CSV)
                     </button>
@@ -774,7 +772,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
         const db = getFirestore(initializeApp({ apiKey: "AIzaSyCHkwoHVDJVtEYtDzqbhbNp0wqUUGJNfQY", authDomain: "portalicqa.firebaseapp.com", projectId: "portalicqa", storageBucket: "portalicqa.firebasestorage.app", messagingSenderId: "894316718460", appId: "1:894316718460:web:d07e8bc5646e982fe19cf9" }));
 
@@ -787,14 +785,12 @@
                 return false;
             }
 
-            // Bloqueia se contiver símbolos inválidos ou números (permite apenas letras, acentos, espaços, apóstrofo e hífen)
             if (/[^a-zA-ZÀ-ÿ\s'-]/.test(valor)) {
                 mostrarToast("O nome do colaborador não pode conter símbolos como '.', '?' ou '/'.");
                 inputEl.focus();
                 return false;
             }
 
-            // Conta quantas letras reais (incluindo acentuadas) existem no nome
             const letras = valor.match(/[a-zA-ZÀ-ÿ]/g) || [];
             if (letras.length < 3) {
                 mostrarToast("O nome do colaborador deve conter pelo menos 3 letras.");
@@ -802,7 +798,6 @@
                 return false;
             }
 
-            // Normaliza removendo acentos, espaços extras e deixando em minúsculo para bloquear termos genéricos
             const normalizado = valor
                 .toLowerCase()
                 .normalize("NFD")
@@ -857,6 +852,128 @@
             if (encontrado) {
                 const inputTl = document.getElementById(idInputTl);
                 if (inputTl) inputTl.value = encontrado.tl;
+            }
+        };
+
+        // FUNÇÃO PARA HIGIENIZAR E ATUALIZAR NOMES E TLs CONFORME A PLANILHA LDAP
+        window.sincronizarNomesComPlanilha = async () => {
+            if (!SOU_ADMIN) {
+                mostrarToast("Apenas administradores podem executar a sincronização de dados.");
+                return;
+            }
+
+            if (baseLdap.length === 0) {
+                mostrarToast("Aguarde o carregamento da planilha LDAP ou tente novamente.");
+                return;
+            }
+
+            const normalizar = (str) => (str || '')
+                .trim()
+                .toUpperCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/\s+/g, " ");
+
+            // Mapeia todos os TLs válidos atuais da planilha
+            const tlsValidosMap = new Map();
+            baseLdap.forEach(item => {
+                if (item.tl) tlsValidosMap.set(normalizar(item.tl), item.tl.trim());
+            });
+
+            // Mapeia colaboradores por nome completo e por usuário LDAP
+            const mapaPorNome = new Map();
+            const mapaPorUsuario = new Map();
+            baseLdap.forEach(item => {
+                if (item.nome) mapaPorNome.set(normalizar(item.nome), item);
+                if (item.usuario) mapaPorUsuario.set(normalizar(item.usuario), item);
+            });
+
+            const batch = writeBatch(db);
+            let contadorAtualizados = 0;
+
+            for (const tarefa of tarefasCache) {
+                if (contadorAtualizados >= 490) break; // Limite seguro de 500 operações por batch no Firestore
+
+                const colabAtual = (tarefa.colaborador || '').trim();
+                const tlAtual = (tarefa.tl || '').trim();
+
+                const colabNorm = normalizar(colabAtual);
+                const tlNorm = normalizar(tlAtual);
+
+                // 1. REGRA DE PROTEÇÃO: Se já tem nome completo do colaborador (na planilha) E TL completo válido (na planilha), não altera nada
+                const regPorNome = mapaPorNome.get(colabNorm);
+                const colabJaCompleto = regPorNome && colabAtual === regPorNome.nome.trim();
+                const tlJaCompletoEValido = tlsValidosMap.has(tlNorm) && tlAtual === tlsValidosMap.get(tlNorm);
+
+                if (colabJaCompleto && tlJaCompletoEValido) {
+                    continue; // Pula este registro intacto
+                }
+
+                let novoColab = colabAtual;
+                let novoTl = tlAtual;
+                let precisaAtualizar = false;
+
+                // Tenta encontrar o colaborador na planilha (pelo nome completo ou usuário)
+                let registroLdap = regPorNome || mapaPorUsuario.get(colabNorm);
+
+                if (registroLdap) {
+                    const nomePlanilha = registroLdap.nome.trim();
+                    const tlPlanilha = (registroLdap.tl || '').trim();
+
+                    // Padroniza o nome completo do colaborador conforme a planilha
+                    if (novoColab !== nomePlanilha) {
+                        novoColab = nomePlanilha;
+                        precisaAtualizar = true;
+                    }
+
+                    // Se o TL estava vazio, ou era Mirele/Flaudisia (não está nos TLs ativos), ou estava incompleto/caixa diferente
+                    if (tlPlanilha && (!tlNorm || tlNorm === 'NAO INFORMADO' || !tlsValidosMap.has(tlNorm) || novoTl !== tlPlanilha)) {
+                        novoTl = tlPlanilha;
+                        precisaAtualizar = true;
+                    }
+                } else if (tlNorm && tlNorm !== 'NAO INFORMADO') {
+                    // Caso não tenha colaborador identificado na lista, mas o TL esteja escrito apenas com o primeiro nome (ex: "MAURICIO") ou caixa baixa
+                    if (tlNorm === 'MAURICIO' || tlNorm.startsWith('MAURICIO DOREA')) {
+                        const tlMauricioCompleto = [...tlsValidosMap.values()].find(t => normalizar(t).startsWith('MAURICIO DOREA'));
+                        if (tlMauricioCompleto && novoTl !== tlMauricioCompleto) {
+                            novoTl = tlMauricioCompleto;
+                            precisaAtualizar = true;
+                        }
+                    } else if (tlsValidosMap.has(tlNorm)) {
+                        // Padroniza qualquer outro TL ativo que esteja apenas com diferença de maiúsculas/minúsculas (ex: Yane Dias Bochi)
+                        const tlPadronizado = tlsValidosMap.get(tlNorm);
+                        if (novoTl !== tlPadronizado) {
+                            novoTl = tlPadronizado;
+                            precisaAtualizar = true;
+                        }
+                    }
+                }
+
+                if (precisaAtualizar) {
+                    const docRef = doc(db, "tarefas", tarefa.id);
+                    batch.update(docRef, {
+                        colaborador: novoColab,
+                        tl: novoTl
+                    });
+                    contadorAtualizados++;
+                }
+            }
+
+            if (contadorAtualizados > 0) {
+                try {
+                    await batch.commit();
+                    mostrarToast(`${contadorAtualizados} registros atualizados e padronizados com sucesso!`);
+                    window.registrarNaPlanilha({
+                        acao: "Sincronização LDAP em Lote",
+                        usuario: usuarioAtual || 'Admin',
+                        detalhes: `${contadorAtualizados} tasks atualizadas conforme planilha`
+                    });
+                } catch (erro) {
+                    console.error("Erro ao atualizar registros em lote:", erro);
+                    mostrarToast("Erro ao salvar atualizações no banco de dados.");
+                }
+            } else {
+                mostrarToast("Todos os registros possíveis já estão atualizados!");
             }
         };
 
@@ -945,12 +1062,21 @@
         window.atualizarIndicadorNotificacoesAdmin = () => {
             const btnNotif = document.getElementById('btn-notificacao-admin');
             const badge = document.getElementById('badge-notificacoes-qtd');
+            const btnSinc = document.getElementById('btn-sincronizar-ldap');
             
             if (SOU_ADMIN && pedidosAlteracaoCache.length > 0) {
                 btnNotif.classList.remove('hidden');
                 badge.innerText = pedidosAlteracaoCache.length;
             } else {
                 btnNotif.classList.add('hidden');
+            }
+
+            if (btnSinc) {
+                if (SOU_ADMIN) {
+                    btnSinc.classList.remove('hidden');
+                } else {
+                    btnSinc.classList.add('hidden');
+                }
             }
         };
 
@@ -1108,6 +1234,7 @@
             document.getElementById('form-login').reset();
             document.getElementById('container-senha-admin').classList.add('hidden');
             document.getElementById('modal-login').classList.remove('hidden');
+            atualizarIndicadorNotificacoesAdmin();
         };
 
         window.alternarTema = () => {
@@ -1787,7 +1914,6 @@
                     </div>`;
                 }
 
-                // Aviso exibido acima do botão para outros usuários
                 let avisoAuditandoHTML = '';
                 if (d.auditandoPor && d.auditandoPor !== usuarioAtual) {
                     avisoAuditandoHTML = `
@@ -2113,7 +2239,6 @@
             const tarefa = tarefasCache.find(t => t.id === id);
             if(!tarefa) return;
 
-            // Marca no Firestore que este usuário começou a auditar o picking
             if (tipo === 'picking' && usuarioAtual) {
                 updateDoc(doc(db, "tarefas", id), {
                     auditandoPor: usuarioAtual
@@ -2177,7 +2302,6 @@
         window.fecharModalAuditoria = (foiSalvo = false) => {
             document.getElementById('modal-auditoria').classList.add('hidden');
 
-            // Se fechou/cancelou sem salvar, libera a task (apenas se era o usuário atual auditando)
             if (!foiSalvo && currentModalId && currentModalTipo === 'picking') {
                 const tarefa = tarefasCache.find(t => t.id === currentModalId);
                 if (tarefa && tarefa.auditandoPor === usuarioAtual) {
