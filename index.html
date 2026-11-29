@@ -98,7 +98,20 @@
                             <div>
                                 <label class="text-xs font-bold dark:text-darkText block mb-1">ETD</label>
                                 <div class="flex items-center border rounded p-2 dark:bg-black/20 dark:border-borderGray">
-                                    <input type="time" id="sol_etd" required class="w-full bg-transparent dark:text-white focus:outline-none">
+                                    <select id="sol_etd" required class="w-full bg-transparent dark:text-white dark:bg-darkCard focus:outline-none cursor-pointer">
+                                        <option value="" disabled selected>Selecione...</option>
+                                        <option value="00:00">00:00</option>
+                                        <option value="04:00">04:00</option>
+                                        <option value="08:00">08:00</option>
+                                        <option value="10:00">10:00</option>
+                                        <option value="12:00">12:00</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="15:00">15:00</option>
+                                        <option value="16:00">16:00</option>
+                                        <option value="17:00">17:00</option>
+                                        <option value="20:00">20:00</option>
+                                        <option value="22:00">22:00</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -256,7 +269,20 @@
                             </div>
                         </div>
                     </div>
-                    <input type="text" id="filtro-etd" placeholder="Filtrar por ETD..." oninput="paginaAtualDashboard=1; renderizarDashboard()" class="p-1.5 text-xs border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                    <select id="filtro-etd" onchange="paginaAtualDashboard=1; renderizarDashboard()" class="p-1.5 text-xs border rounded font-bold dark:bg-darkCard dark:text-white dark:border-borderGray focus:border-primaryBtn outline-none cursor-pointer">
+                        <option value="" selected>Todos os ETDs</option>
+                        <option value="00:00">00:00</option>
+                        <option value="04:00">04:00</option>
+                        <option value="08:00">08:00</option>
+                        <option value="10:00">10:00</option>
+                        <option value="12:00">12:00</option>
+                        <option value="14:00">14:00</option>
+                        <option value="15:00">15:00</option>
+                        <option value="16:00">16:00</option>
+                        <option value="17:00">17:00</option>
+                        <option value="20:00">20:00</option>
+                        <option value="22:00">22:00</option>
+                    </select>
                     
                     <div class="relative inline-block">
                         <select id="select-filtro-status" onchange="selecionarFiltroStatusDropdown(this.value)" class="p-1.5 text-xs border rounded font-bold dark:bg-black/20 dark:text-white dark:border-borderGray focus:border-primaryBtn outline-none cursor-pointer">
@@ -343,7 +369,20 @@
                 <div>
                     <label class="text-xs font-bold dark:text-darkText block mb-1">ETD</label>
                     <div class="flex items-center border rounded p-2 dark:bg-black/20 dark:border-borderGray">
-                        <input type="time" id="apk_etd" required class="w-full bg-transparent dark:text-white focus:outline-none text-sm">
+                        <select id="apk_etd" required class="w-full bg-transparent dark:text-white dark:bg-darkCard focus:outline-none text-sm cursor-pointer">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="00:00">00:00</option>
+                            <option value="04:00">04:00</option>
+                            <option value="08:00">08:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="22:00">22:00</option>
+                        </select>
                     </div>
                 </div>
                 <div>
@@ -609,7 +648,20 @@
                 <div>
                     <label class="text-xs font-bold dark:text-darkText block mb-1">ETD</label>
                     <div class="flex items-center border rounded p-2 dark:bg-black/20 dark:border-borderGray">
-                        <input type="time" id="ls_etd" required class="w-full bg-transparent dark:text-white focus:outline-none text-sm">
+                        <select id="ls_etd" required class="w-full bg-transparent dark:text-white dark:bg-darkCard focus:outline-none text-sm cursor-pointer">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="00:00">00:00</option>
+                            <option value="04:00">04:00</option>
+                            <option value="08:00">08:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="22:00">22:00</option>
+                        </select>
                     </div>
                 </div>
                 <div>
@@ -643,7 +695,20 @@
                 <div>
                     <label class="text-xs font-bold dark:text-darkText block mb-1">ETD</label>
                     <div class="flex items-center border rounded p-2 dark:bg-black/20 dark:border-borderGray">
-                        <input type="time" id="lnl_etd" required class="w-full bg-transparent dark:text-white focus:outline-none text-sm">
+                        <select id="lnl_etd" required class="w-full bg-transparent dark:text-white dark:bg-darkCard focus:outline-none text-sm cursor-pointer">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="00:00">00:00</option>
+                            <option value="04:00">04:00</option>
+                            <option value="08:00">08:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="22:00">22:00</option>
+                        </select>
                     </div>
                 </div>
                 <div>
@@ -776,6 +841,8 @@
         
         const db = getFirestore(initializeApp({ apiKey: "AIzaSyCHkwoHVDJVtEYtDzqbhbNp0wqUUGJNfQY", authDomain: "portalicqa.firebaseapp.com", projectId: "portalicqa", storageBucket: "portalicqa.firebasestorage.app", messagingSenderId: "894316718460", appId: "1:894316718460:web:d07e8bc5646e982fe19cf9" }));
 
+        const OPCOES_ETD = ["00:00", "04:00", "08:00", "10:00", "12:00", "14:00", "15:00", "16:00", "17:00", "20:00", "22:00"];
+
         // VALIDAÇÃO DO NOME DO COLABORADOR (PICKING E PACKING)
         window.validarNomeColaborador = (inputEl) => {
             const valor = inputEl.value.trim();
@@ -874,13 +941,11 @@
                 .replace(/[\u0300-\u036f]/g, "")
                 .replace(/\s+/g, " ");
 
-            // Mapeia todos os TLs válidos atuais da planilha
             const tlsValidosMap = new Map();
             baseLdap.forEach(item => {
                 if (item.tl) tlsValidosMap.set(normalizar(item.tl), item.tl.trim());
             });
 
-            // Mapeia colaboradores por nome completo e por usuário LDAP
             const mapaPorNome = new Map();
             const mapaPorUsuario = new Map();
             baseLdap.forEach(item => {
@@ -892,7 +957,7 @@
             let contadorAtualizados = 0;
 
             for (const tarefa of tarefasCache) {
-                if (contadorAtualizados >= 490) break; // Limite seguro de 500 operações por batch no Firestore
+                if (contadorAtualizados >= 490) break;
 
                 const colabAtual = (tarefa.colaborador || '').trim();
                 const tlAtual = (tarefa.tl || '').trim();
@@ -900,39 +965,34 @@
                 const colabNorm = normalizar(colabAtual);
                 const tlNorm = normalizar(tlAtual);
 
-                // 1. REGRA DE PROTEÇÃO: Se já tem nome completo do colaborador (na planilha) E TL completo válido (na planilha), não altera nada
                 const regPorNome = mapaPorNome.get(colabNorm);
                 const colabJaCompleto = regPorNome && colabAtual === regPorNome.nome.trim();
                 const tlJaCompletoEValido = tlsValidosMap.has(tlNorm) && tlAtual === tlsValidosMap.get(tlNorm);
 
                 if (colabJaCompleto && tlJaCompletoEValido) {
-                    continue; // Pula este registro intacto
+                    continue;
                 }
 
                 let novoColab = colabAtual;
                 let novoTl = tlAtual;
                 let precisaAtualizar = false;
 
-                // Tenta encontrar o colaborador na planilha (pelo nome completo ou usuário)
                 let registroLdap = regPorNome || mapaPorUsuario.get(colabNorm);
 
                 if (registroLdap) {
                     const nomePlanilha = registroLdap.nome.trim();
                     const tlPlanilha = (registroLdap.tl || '').trim();
 
-                    // Padroniza o nome completo do colaborador conforme a planilha
                     if (novoColab !== nomePlanilha) {
                         novoColab = nomePlanilha;
                         precisaAtualizar = true;
                     }
 
-                    // Se o TL estava vazio, ou era Mirele/Flaudisia (não está nos TLs ativos), ou estava incompleto/caixa diferente
                     if (tlPlanilha && (!tlNorm || tlNorm === 'NAO INFORMADO' || !tlsValidosMap.has(tlNorm) || novoTl !== tlPlanilha)) {
                         novoTl = tlPlanilha;
                         precisaAtualizar = true;
                     }
                 } else if (tlNorm && tlNorm !== 'NAO INFORMADO') {
-                    // Caso não tenha colaborador identificado na lista, mas o TL esteja escrito apenas com o primeiro nome (ex: "MAURICIO") ou caixa baixa
                     if (tlNorm === 'MAURICIO' || tlNorm.startsWith('MAURICIO DOREA')) {
                         const tlMauricioCompleto = [...tlsValidosMap.values()].find(t => normalizar(t).startsWith('MAURICIO DOREA'));
                         if (tlMauricioCompleto && novoTl !== tlMauricioCompleto) {
@@ -940,7 +1000,6 @@
                             precisaAtualizar = true;
                         }
                     } else if (tlsValidosMap.has(tlNorm)) {
-                        // Padroniza qualquer outro TL ativo que esteja apenas com diferença de maiúsculas/minúsculas (ex: Yane Dias Bochi)
                         const tlPadronizado = tlsValidosMap.get(tlNorm);
                         if (novoTl !== tlPadronizado) {
                             novoTl = tlPadronizado;
@@ -1735,8 +1794,13 @@
 
             const resPickingAtual = tarefa.resultado_picking || (tarefa.status_fisico === 'Sim' ? 'Sem divergência' : tarefa.culpabilidade || 'Aguardando');
             const resPackingAtual = tarefa.resultado_auditoria || 'Aguardando';
-
             const loginRegistrado = tarefa.registradoPor || tarefa.solicitadoPor || '';
+
+            const etdAtual = (tarefa.etd || '').trim();
+            const listaEtdsEdit = [...OPCOES_ETD];
+            if (etdAtual && etdAtual !== '-' && !listaEtdsEdit.includes(etdAtual)) {
+                listaEtdsEdit.unshift(etdAtual);
+            }
 
             conteudo.innerHTML = `
                 <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-xs">
@@ -1768,7 +1832,10 @@
                     </div>
                     <div>
                         <label class="font-bold block dark:text-darkText">ETD:</label>
-                        <input type="time" id="edit_etd" value="${tarefa.etd || ''}" class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <select id="edit_etd" class="w-full p-1.5 border rounded dark:bg-darkCard dark:text-white dark:border-borderGray cursor-pointer">
+                            <option value="" ${!etdAtual ? 'selected' : ''}>Selecione...</option>
+                            ${listaEtdsEdit.map(h => `<option value="${h}" ${etdAtual === h ? 'selected' : ''}>${h}</option>`).join('')}
+                        </select>
                     </div>
                     <div>
                         <label class="font-bold block dark:text-darkText">Registrado por (Login):</label>
@@ -2099,7 +2166,7 @@
             tbody.innerHTML = "";
             const filtroDataInicio = document.getElementById('filtro-data-inicio').value;
             const filtroDataFim = document.getElementById('filtro-data-fim').value;
-            const filtroEtd = document.getElementById('filtro-etd').value.toLowerCase();
+            const filtroEtd = document.getElementById('filtro-etd').value.trim();
 
             let dadosFiltrados = tarefasCache.filter(t => {
                 if (filtroStatusAtivo) {
@@ -2118,7 +2185,7 @@
                     return false;
                 }
 
-                if (filtroEtd && !(t.etd && t.etd.toLowerCase().includes(filtroEtd))) return false;
+                if (filtroEtd && (t.etd || '').trim() !== filtroEtd) return false;
 
                 if (tagsBuscaAtivas.length > 0) {
                     const tote = (t.tote || '').toLowerCase();
