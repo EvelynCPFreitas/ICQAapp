@@ -84,7 +84,7 @@
                     <h2 class="text-2xl font-bold text-black dark:text-darkText mb-6">Nova Solicitação</h2>
                     <form id="form-solicitacao" class="space-y-4" onsubmit="event.preventDefault(); salvarSolicitacao();">
                         <input type="text" id="sol_mz" placeholder="MZ" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
-                        <input type="text" id="sol_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <input type="text" id="sol_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="number" id="sol_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="text" id="sol_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         
@@ -133,7 +133,7 @@
                             
                             <div id="container-melis" class="space-y-2">
                                 <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                                    <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
+                                    <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
                                     <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                                     <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                                 </div>
@@ -361,7 +361,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Auditoria Packing</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="apk_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="apk_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="apk_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -641,7 +641,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost Salvo</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="ls_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="ls_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="ls_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -687,7 +687,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost não localizado</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="lnl_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="lnl_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="lnl_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -896,7 +896,7 @@
             const padraoMeli = /^[A-Z]{4}[0-9]{5}$/;
 
             if (!padraoMeli.test(valor)) {
-                mostrarToast("O MELI deve seguir exatamente o padrão: 4 letras e 5 números (Ex: ABCD12345).");
+                mostrarToast("O MELI deve conter exatamente 4 letras e 5 números.");
                 inputEl.focus();
                 return false;
             }
@@ -1388,7 +1388,7 @@
                 if (containerMelis) {
                     containerMelis.innerHTML = `
                         <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                            <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
+                            <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
                             <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                             <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                         </div>
@@ -1404,7 +1404,7 @@
             const novoBloco = document.createElement('div');
             novoBloco.className = 'row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2 mt-2';
             novoBloco.innerHTML = `
-                <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
+                <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
                 <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                 <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
             `;
