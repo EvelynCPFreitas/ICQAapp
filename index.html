@@ -84,7 +84,7 @@
                     <h2 class="text-2xl font-bold text-black dark:text-darkText mb-6">Nova Solicitação</h2>
                     <form id="form-solicitacao" class="space-y-4" onsubmit="event.preventDefault(); salvarSolicitacao();">
                         <input type="text" id="sol_mz" placeholder="MZ" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
-                        <input type="text" id="sol_meli" placeholder="MELI" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <input type="text" id="sol_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="number" id="sol_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="text" id="sol_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         
@@ -133,7 +133,7 @@
                             
                             <div id="container-melis" class="space-y-2">
                                 <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                                    <input type="text" class="input-meli w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="MELI">
+                                    <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
                                     <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                                     <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                                 </div>
@@ -361,7 +361,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Auditoria Packing</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="apk_meli" placeholder="MELI" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="apk_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="apk_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -641,7 +641,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost Salvo</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="ls_meli" placeholder="MELI" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="ls_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="ls_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -687,7 +687,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost não localizado</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="lnl_meli" placeholder="MELI" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="lnl_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI (4 letras e 5 números)" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="lnl_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -882,6 +882,29 @@
             return true;
         };
 
+        // VALIDAÇÃO E MÁSCARA DO PADRÃO MELI (EXATAMENTE 4 LETRAS + 5 NÚMEROS)
+        window.formatarInputMeli = (inputEl) => {
+            let val = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            let letras = val.slice(0, 4).replace(/[^A-Z]/g, '');
+            let numeros = val.slice(4, 9).replace(/[^0-9]/g, '');
+            inputEl.value = letras + numeros;
+        };
+
+        window.validarMeli = (inputEl) => {
+            if (!inputEl) return true;
+            const valor = inputEl.value.trim().toUpperCase();
+            const padraoMeli = /^[A-Z]{4}[0-9]{5}$/;
+
+            if (!padraoMeli.test(valor)) {
+                mostrarToast("O MELI deve seguir exatamente o padrão: 4 letras e 5 números (Ex: ABCD12345).");
+                inputEl.focus();
+                return false;
+            }
+
+            inputEl.value = valor;
+            return true;
+        };
+
         // INTEGRAÇÃO COM A PLANILHA LDAP (AUTOCOMPLETE COLABORADOR + TEAM LEADER AUTOMÁTICO)
         const URL_PLANILHA_LDAP = "https://script.google.com/macros/s/AKfycbzRQ4P0V3iv-8NnEngXBS6domXKa4KQs2nIiD8xojH91ghi2wqmMPUtr3eD4vv5QBg/exec";
         let baseLdap = [];
@@ -1045,7 +1068,7 @@
             if (usuarioAtual) {
                 localStorage.setItem("user_last_activity", Date.now());
                 timerInatividade = setTimeout(() => {
-                    mostrarToast("Sessão expirada por inatividade (2 hours). Faça login novamente.");
+                    mostrarToast("Sessão expirada por inatividade (2 horas). Faça login novamente.");
                     fazerLogout();
                 }, TEMPO_INATIVIDADE);
             }
@@ -1365,7 +1388,7 @@
                 if (containerMelis) {
                     containerMelis.innerHTML = `
                         <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                            <input type="text" class="input-meli w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="MELI">
+                            <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
                             <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                             <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                         </div>
@@ -1381,7 +1404,7 @@
             const novoBloco = document.createElement('div');
             novoBloco.className = 'row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2 mt-2';
             novoBloco.innerHTML = `
-                <input type="text" class="input-meli w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="MELI">
+                <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI (4 letras e 5 números)">
                 <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                 <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
             `;
@@ -1400,10 +1423,13 @@
         let dadosSolicitacaoPendente = null;
 
         window.salvarSolicitacao = async () => {
+            const inputMeliPrincipal = document.getElementById('sol_meli');
+            if (!validarMeli(inputMeliPrincipal)) return;
+
             const sobraRadio = document.querySelector('input[name="sol_sobra_radio"]:checked');
             const sobrouProduto = sobraRadio ? sobraRadio.value : 'Nao';
             const tote = document.getElementById('sol_tote').value.trim();
-            const meli = document.getElementById('sol_meli').value.trim();
+            const meli = inputMeliPrincipal.value.trim();
             const mz = document.getElementById('sol_mz').value.trim();
             const qtd = document.getElementById('sol_qtd').value.trim();
             const dataVal = document.getElementById('sol_data').value;
@@ -1418,13 +1444,15 @@
             if (sobrouProduto === 'Sim') {
                 const linhas = document.querySelectorAll('#container-melis .row-meli-item');
                 for (const row of linhas) {
-                    const m = row.querySelector('.input-meli')?.value.trim();
+                    const inputMeliSobra = row.querySelector('.input-meli');
                     const q = row.querySelector('.input-qtd')?.value.trim();
-                    if (!m || !q) {
-                        mostrarToast("Por favor, preencha o MELI e a QUANTIDADE de todos os itens de produto sobrando adicionados.");
+                    
+                    if (!validarMeli(inputMeliSobra)) return;
+                    if (!q) {
+                        mostrarToast("Por favor, preencha a QUANTIDADE de todos os itens de produto sobrando adicionados.");
                         return;
                     }
-                    sobrasArr.push({ meli: m, qtd: q });
+                    sobrasArr.push({ meli: inputMeliSobra.value.trim(), qtd: q });
                 }
 
                 if (sobrasArr.length === 0) {
@@ -1802,6 +1830,8 @@
                 listaEtdsEdit.unshift(etdAtual);
             }
 
+            const isCycle = tarefa.meli === '-';
+
             conteudo.innerHTML = `
                 <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-xs">
                     <div>
@@ -1814,7 +1844,7 @@
                     </div>
                     <div>
                         <label class="font-bold block dark:text-darkText">MELI:</label>
-                        <input type="text" id="edit_meli" value="${tarefa.meli || ''}" class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <input type="text" id="edit_meli" ${isCycle ? '' : 'maxlength="9" oninput="formatarInputMeli(this)"'} value="${tarefa.meli || ''}" class="w-full p-1.5 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                     </div>
                     <div>
                         <label class="font-bold block dark:text-darkText">Quantidade:</label>
@@ -1882,6 +1912,9 @@
                 return;
             }
 
+            const inputMeli = document.getElementById('edit_meli');
+            if (inputMeli.value.trim() !== '-' && !validarMeli(inputMeli)) return;
+
             try {
                 const resPickingVal = document.getElementById('edit_res_picking').value;
                 const resPackingVal = document.getElementById('edit_res_packing').value;
@@ -1891,7 +1924,7 @@
                 const dadosAtualizados = {
                     tote: document.getElementById('edit_tote').value,
                     mz: document.getElementById('edit_mz').value,
-                    meli: document.getElementById('edit_meli').value,
+                    meli: inputMeli.value.trim(),
                     qtd: document.getElementById('edit_qtd').value,
                     status: statusSelecionado,
                     etd: document.getElementById('edit_etd').value,
@@ -2964,6 +2997,9 @@
         window.fecharModalLostNaoLocalizado = () => document.getElementById('modal-flutuante-lost-nao-localizado').classList.add('hidden');
 
         window.salvarAuditoriaPackingManual = async () => {
+            const inputMeli = document.getElementById('apk_meli');
+            if (!validarMeli(inputMeli)) return;
+
             const colaboradorInput = document.getElementById('apk_colaborador');
             if (!validarNomeColaborador(colaboradorInput)) return;
             const colaborador = colaboradorInput.value.trim();
@@ -2972,7 +3008,7 @@
             let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
             if(culpabilidade === 'Outros') culpabilidade = document.getElementById('apk_outro_texto').value;
 
-            const meli = document.getElementById('apk_meli').value;
+            const meli = inputMeli.value.trim();
             const qtd = document.getElementById('apk_qtd').value;
             const tote = document.getElementById('apk_tote').value;
             const idPedido = document.getElementById('apk_id_pedido').value;
@@ -3007,12 +3043,15 @@
         };
 
         window.salvarLostSalvoManual = async () => {
+            const inputMeli = document.getElementById('ls_meli');
+            if (!validarMeli(inputMeli)) return;
+
             const altEl = document.querySelector('input[name="ls_alt"]:checked');
             let alternativa = altEl ? altEl.value : '';
             if(alternativa === 'Outro') alternativa = document.getElementById('ls_outro_texto').value;
 
             const tote = document.getElementById('ls_tote').value;
-            const meli = document.getElementById('ls_meli').value;
+            const meli = inputMeli.value.trim();
             const idPedido = document.getElementById('ls_id_pedido').value;
 
             await addDoc(collection(db, "tarefas"), {
@@ -3039,11 +3078,14 @@
         };
 
         window.salvarLostNaoLocalizadoManual = async () => {
+            const inputMeli = document.getElementById('lnl_meli');
+            if (!validarMeli(inputMeli)) return;
+
             const altEl = document.querySelector('input[name="lnl_alt"]:checked');
             let alternativa = altEl ? altEl.value : '';
             if(alternativa === 'Outro') alternativa = document.getElementById('lnl_outro_texto').value;
 
-            const meli = document.getElementById('lnl_meli').value;
+            const meli = inputMeli.value.trim();
             const qtd = document.getElementById('lnl_qtd').value;
             const tote = document.getElementById('lnl_tote').value;
             const idPedido = document.getElementById('lnl_id_pedido').value;
