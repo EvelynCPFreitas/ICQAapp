@@ -945,7 +945,7 @@
         };
 
         // INTEGRAÇÃO COM A PLANILHA LDAP (AUTOCOMPLETE COLABORADOR + TEAM LEADER AUTOMÁTICO)
-        const URL_PLANILHA_LDAP = "https://script.google.com/macros/s/AKfycbwM-PqVvafZX7daNLrn0nGP8MuGEaX2wZoCYnrICu2rIZmNy1AvLsY0XvucYvCFKM2A/exec";
+        const URL_PLANILHA_LDAP = "https://script.google.com/macros/s/AKfycbzvTro6j8Q3kh7m62D-gQds0AZ_HJjpmLlnVq0YWCfhG8Hdsa67mtnkp8KjCfI9ebH2/exec";
         let baseLdap = [];
 
         window.carregarBaseLdap = async () => {
@@ -1151,7 +1151,7 @@
         };
 
         window.registrarNaPlanilha = async function(dados) {
-            const urlWebAppData = "https://script.google.com/macros/s/AKfycbwM-PqVvafZX7daNLrn0nGP8MuGEaX2wZoCYnrICu2rIZmNy1AvLsY0XvucYvCFKM2A/exec";
+            const urlWebAppData = "https://script.google.com/macros/s/AKfycbzvTro6j8Q3kh7m62D-gQds0AZ_HJjpmLlnVq0YWCfhG8Hdsa67mtnkp8KjCfI9ebH2/exec";
             try {
                 const resposta = await fetch(urlWebAppData, { method: 'POST', body: JSON.stringify(dados) });
                 const resultado = await resposta.json();
@@ -3524,7 +3524,6 @@
                 let valorNovo = cmd.substituicao.valorNovo;
                 const antigoNorm = normalizarTextoIa(valorAntigo);
 
-                // Se pediu para puxar automaticamente da planilha LDAP
                 if (valorNovo && valorNovo.startsWith('AUTO_LDAP_')) {
                     const regLdap = baseLdap.find(item =>
                         normalizarTextoIa(item.nome).includes(antigoNorm) ||
@@ -3582,7 +3581,6 @@
             btnEl.innerText = "Atualizando...";
 
             try {
-                // Divide em lotes de 450 (limite do Firestore é 500 por batch)
                 for (let i = 0; i < alteracoes.length; i += 450) {
                     const lote = alteracoes.slice(i, i + 450);
                     const batch = writeBatch(db);
