@@ -835,6 +835,45 @@
         </div>
     </div>
 
+    <!-- BOTÃO FLUTUANTE DA IA (EXCLUSIVO ADMIN) -->
+    <button id="btn-ia-admin" onclick="abrirModalIaAdmin()" title="Assistente IA Admin" class="hidden fixed bottom-6 left-6 z-50 bg-primaryBtn text-white px-4 py-3 rounded-full shadow-2xl border border-white/20 flex items-center gap-2 hover:scale-105 transition-transform font-bold text-xs">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+        <span>IA Admin</span>
+    </button>
+
+    <!-- JANELA DE CHAT DA IA ADMIN -->
+    <div id="modal-ia-admin" class="hidden fixed bottom-20 left-6 z-50 w-[380px] max-w-[92vw] h-[520px] max-h-[80vh] bg-lightCard dark:bg-darkCard rounded-2xl shadow-2xl border border-borderGray/40 flex flex-col overflow-hidden dark:text-white">
+        <div class="bg-primaryBtn text-white px-4 py-3 flex justify-between items-center shrink-0">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                <div>
+                    <h3 class="text-sm font-bold leading-tight">Assistente IA (Admin)</h3>
+                    <span class="text-[10px] opacity-80">Pesquisas rápidas e edição em lote</span>
+                </div>
+            </div>
+            <button onclick="fecharModalIaAdmin()" class="text-white/80 hover:text-white text-lg font-bold leading-none">&times;</button>
+        </div>
+
+        <div id="ia-chat-mensagens" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs bg-gray-50/70 dark:bg-black/20">
+            <div class="bg-white dark:bg-darkCard p-3 rounded-xl border border-borderGray/20 shadow-sm space-y-1.5">
+                <p class="font-bold text-primaryBtn dark:text-blue-300">Olá! Como posso ajudar hoje?</p>
+                <p class="text-gray-600 dark:text-darkText text-[11px]">Você pode me perguntar coisas como:</p>
+                <div class="flex flex-wrap gap-1 pt-1">
+                    <button onclick="usarSugestaoIa('Quantos losts salvos foram registrados hoje?')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Losts salvos hoje?</button>
+                    <button onclick="usarSugestaoIa('Quantos registros foram erro de picking?')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Erros de picking?</button>
+                    <button onclick="usarSugestaoIa('Colaboradores registrados por SN')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Colaboradores SN</button>
+                </div>
+            </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); enviarPerguntaIaAdmin();" class="p-2.5 bg-lightCard dark:bg-darkCard border-t border-borderGray/30 flex gap-2 shrink-0">
+            <input type="text" id="ia-input-pergunta" placeholder="Pergunte ou peça uma alteração..." class="flex-1 p-2 text-xs border rounded-lg dark:bg-black/20 dark:text-white dark:border-borderGray outline-none focus:border-primaryBtn">
+            <button type="submit" id="ia-btn-enviar" class="bg-primaryBtn text-white px-3 py-2 rounded-lg font-bold text-xs hover:opacity-90 flex items-center justify-center shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+        </form>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -1082,7 +1121,13 @@
 
         // PROTEÇÃO GLOBAL CONTRA SUBMIT AUTOMÁTICO VIA TECLA ENTER (BIPADOR)
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "submit" && e.target.type !== "button") {
+            if (
+                e.key === "Enter" &&
+                e.target.tagName === "INPUT" &&
+                e.target.type !== "submit" &&
+                e.target.type !== "button" &&
+                e.target.id !== "ia-input-pergunta"
+            ) {
                 e.preventDefault();
             }
         });
@@ -1145,6 +1190,7 @@
             const btnNotif = document.getElementById('btn-notificacao-admin');
             const badge = document.getElementById('badge-notificacoes-qtd');
             const btnSinc = document.getElementById('btn-sincronizar-ldap');
+            const btnIa = document.getElementById('btn-ia-admin');
             
             if (SOU_ADMIN && pedidosAlteracaoCache.length > 0) {
                 btnNotif.classList.remove('hidden');
@@ -1158,6 +1204,15 @@
                     btnSinc.classList.remove('hidden');
                 } else {
                     btnSinc.classList.add('hidden');
+                }
+            }
+
+            if (btnIa) {
+                if (SOU_ADMIN) {
+                    btnIa.classList.remove('hidden');
+                } else {
+                    btnIa.classList.add('hidden');
+                    document.getElementById('modal-ia-admin')?.classList.add('hidden');
                 }
             }
         };
@@ -3228,6 +3283,335 @@
                 }
             });
         });
+
+        // ==========================================
+        // ASSISTENTE IA EXCLUSIVO DA ADMIN (GEMINI)
+        // ==========================================
+        let substituicaoIaPendente = null;
+
+        window.abrirModalIaAdmin = () => {
+            if (!SOU_ADMIN) return;
+            document.getElementById('modal-ia-admin').classList.remove('hidden');
+            document.getElementById('ia-input-pergunta').focus();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.fecharModalIaAdmin = () => {
+            document.getElementById('modal-ia-admin').classList.add('hidden');
+        };
+
+        window.usarSugestaoIa = (texto) => {
+            document.getElementById('ia-input-pergunta').value = texto;
+            enviarPerguntaIaAdmin();
+        };
+
+        const adicionarBalaoIa = (htmlConteudo, ehUsuario = false) => {
+            const container = document.getElementById('ia-chat-mensagens');
+            const div = document.createElement('div');
+            div.className = ehUsuario
+                ? "ml-auto max-w-[85%] bg-primaryBtn text-white p-2.5 rounded-xl rounded-br-none shadow-sm"
+                : "mr-auto max-w-[95%] bg-white dark:bg-darkCard p-3 rounded-xl rounded-bl-none border border-borderGray/20 shadow-sm space-y-2";
+            div.innerHTML = htmlConteudo;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return div;
+        };
+
+        const normalizarTextoIa = (str) => (str || '')
+            .toString()
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        const filtrarTarefasPorComandoIa = (filtros = {}) => {
+            const agora = new Date();
+            const hojeStr = agora.toISOString().split('T')[0];
+            const ontem = new Date(agora);
+            ontem.setDate(ontem.getDate() - 1);
+            const ontemStr = ontem.toISOString().split('T')[0];
+
+            return tarefasCache.filter(t => {
+                // 1. Filtro de Período
+                if (filtros.periodo && filtros.periodo !== 'todos') {
+                    const dataCriacao = t.criadoEm
+                        ? (t.criadoEm.toDate ? t.criadoEm.toDate() : new Date(t.criadoEm))
+                        : null;
+                    const dataTaskStr = dataCriacao
+                        ? dataCriacao.toISOString().split('T')[0]
+                        : (t.data ? t.data.split('T')[0] : '');
+
+                    if (filtros.periodo === 'hoje' && dataTaskStr !== hojeStr) return false;
+                    if (filtros.periodo === 'ontem' && dataTaskStr !== ontemStr) return false;
+                    if (filtros.periodo === 'semana' && dataCriacao) {
+                        const umaSemanaAtras = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        if (dataCriacao < umaSemanaAtras) return false;
+                    }
+                    if (filtros.periodo === 'mes' && dataCriacao) {
+                        if (dataCriacao.getMonth() !== agora.getMonth() || dataCriacao.getFullYear() !== agora.getFullYear()) return false;
+                    }
+                }
+
+                // 2. Filtro de Status
+                if (filtros.status) {
+                    const stNorm = normalizarTextoIa(filtros.status);
+                    if (stNorm === 'cycle') {
+                        if (t.status_fisico !== 'Nao') return false;
+                    } else if (normalizarTextoIa(t.status) !== stNorm) {
+                        return false;
+                    }
+                }
+
+                // 3. Filtro de Tipo de Erro (Picking x Packing)
+                if (filtros.tipoErro) {
+                    const res = (t.resultado_auditoria || '').trim();
+                    const resNorm = normalizarTextoIa(res);
+                    const resPickingNorm = normalizarTextoIa(t.resultado_picking);
+                    const ehSemDivOuAguardando = !resNorm || resNorm === 'aguardando' || resNorm === 'sem divergencia';
+
+                    const ehErroPicking =
+                        resNorm === 'inversao de tote' ||
+                        t.status_fisico === 'Nao' ||
+                        ['meli divergente', 'picking massivo', 'deixado no endereco / encontrado na bin'].includes(resPickingNorm);
+
+                    const ehErroPacking =
+                        !ehSemDivOuAguardando &&
+                        resNorm !== 'inversao de tote' &&
+                        t.status_fisico !== 'Nao' &&
+                        (t.adicionadoPackingManual ||
+                         t.auditadoPackingPor ||
+                         ['tote finalizada pela bancada com produto', 'troca de etiqueta ou produto (inversao de pedido)', 'packing nao bipou todas as unidades'].includes(resNorm));
+
+                    if (filtros.tipoErro === 'picking' && !ehErroPicking) return false;
+                    if (filtros.tipoErro === 'packing' && !ehErroPacking) return false;
+                }
+
+                // 4. Filtro de Texto / Campo Específico
+                if (filtros.termoBusca) {
+                    const termo = normalizarTextoIa(filtros.termoBusca);
+                    const checarValor = (val) => {
+                        const v = normalizarTextoIa(val);
+                        if (!v) return false;
+                        if (filtros.matchExato) {
+                            return v === termo || v.split(/\s+/).includes(termo);
+                        }
+                        return v.includes(termo);
+                    };
+
+                    const campo = filtros.campoBusca || 'qualquer';
+                    if (campo === 'colaborador') return checarValor(t.colaborador);
+                    if (campo === 'tl') return checarValor(t.tl);
+                    if (campo === 'registradoPor') {
+                        return checarValor(t.registradoPor) || checarValor(t.solicitadoPor) || checarValor(t.auditadoPickingPor) || checarValor(t.auditadoPackingPor);
+                    }
+                    if (campo === 'culpabilidade') {
+                        return checarValor(t.resultado_auditoria) || checarValor(t.culpabilidade) || checarValor(t.resultado_picking) || checarValor(t.alternativa) || checarValor(t.observacao);
+                    }
+                    if (campo === 'tote') return checarValor(t.tote);
+                    if (campo === 'mz') return checarValor(t.mz);
+                    if (campo === 'meli') return checarValor(t.meli);
+                    if (campo === 'etd') return checarValor(t.etd);
+
+                    return [
+                        t.tote, t.mz, t.meli, t.colaborador, t.tl,
+                        t.registradoPor, t.solicitadoPor, t.auditadoPickingPor, t.auditadoPackingPor,
+                        t.resultado_auditoria, t.culpabilidade, t.alternativa, t.observacao, t.status
+                    ].some(checarValor);
+                }
+
+                return true;
+            });
+        };
+
+        window.enviarPerguntaIaAdmin = async () => {
+            if (!SOU_ADMIN) return;
+            const input = document.getElementById('ia-input-pergunta');
+            const btn = document.getElementById('ia-btn-enviar');
+            const pergunta = input.value.trim();
+            if (!pergunta) return;
+
+            input.value = '';
+            adicionarBalaoIa(`<p>${pergunta}</p>`, true);
+            const balaoCarregando = adicionarBalaoIa(`<p class="italic text-gray-400 animate-pulse">Analisando sua solicitação...</p>`);
+            btn.disabled = true;
+
+            try {
+                const hojeStr = new Date().toISOString().split('T')[0];
+                const resp = await fetch(URL_PLANILHA_LDAP, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        acao: "ia_admin",
+                        pergunta: pergunta,
+                        hoje: hojeStr
+                    })
+                });
+                const comando = await resp.json();
+                balaoCarregando.remove();
+                executarComandoIa(comando);
+            } catch (erro) {
+                console.error("Erro na IA Admin:", erro);
+                balaoCarregando.innerHTML = `<p class="text-red-500 font-bold">Erro ao consultar a IA. Verifique se o Apps Script foi reimplantado.</p>`;
+            } finally {
+                btn.disabled = false;
+                input.focus();
+            }
+        };
+
+        const executarComandoIa = (cmd) => {
+            if (!cmd || cmd.acao === 'ajuda') {
+                adicionarBalaoIa(`<p>${cmd?.mensagemAjuda || 'Não entendi o comando. Tente perguntar sobre contagens, culpabilidade, colaboradores ou substituições.'}</p>`);
+                return;
+            }
+
+            // AÇÃO 1: CONTAR
+            if (cmd.acao === 'contar') {
+                const encontrados = filtrarTarefasPorComandoIa(cmd.filtros || {});
+                let html = `
+                    <p class="font-bold text-primaryBtn dark:text-blue-300">${cmd.titulo || 'Resultado da Contagem'}</p>
+                    <p class="text-2xl font-extrabold text-black dark:text-white">${encontrados.length} <span class="text-xs font-normal text-gray-500">registros</span></p>
+                `;
+                if (encontrados.length > 0 && encontrados.length <= 5) {
+                    html += `<div class="pt-1 space-y-1 border-t border-borderGray/20">`;
+                    encontrados.forEach(t => {
+                        html += `<button onclick="abrirDetalhesTarefa('${t.id}')" class="w-full text-left p-1.5 rounded bg-gray-100 dark:bg-black/30 hover:bg-blue-50 dark:hover:bg-black/50 text-[11px] flex justify-between">
+                            <span><b>${t.tote || '-'}</b> | ${t.meli || '-'}</span>
+                            <span class="text-blue-600 dark:text-blue-400 underline">Ver</span>
+                        </button>`;
+                    });
+                    html += `</div>`;
+                }
+                adicionarBalaoIa(html);
+                return;
+            }
+
+            // AÇÃO 2: LISTAR
+            if (cmd.acao === 'listar') {
+                const encontrados = filtrarTarefasPorComandoIa(cmd.filtros || {});
+                let html = `<p class="font-bold text-primaryBtn dark:text-blue-300">${cmd.titulo || 'Registros encontrados'} (${encontrados.length})</p>`;
+
+                if (encontrados.length === 0) {
+                    html += `<p class="text-gray-500 italic">Nenhum registro encontrado com esses critérios.</p>`;
+                } else {
+                    const limite = encontrados.slice(0, 15);
+                    html += `<div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">`;
+                    limite.forEach(t => {
+                        const quem = t.registradoPor || t.solicitadoPor || '-';
+                        const detalhe = t.resultado_auditoria || t.alternativa || t.status || '-';
+                        html += `
+                            <div onclick="abrirDetalhesTarefa('${t.id}')" class="p-2 rounded-lg bg-gray-50 dark:bg-black/30 border border-borderGray/20 hover:border-primaryBtn cursor-pointer transition-colors">
+                                <div class="flex justify-between font-bold">
+                                    <span>TOTE: ${t.tote || '-'} | ${t.meli || '-'}</span>
+                                    <span class="text-blue-600 dark:text-blue-400 text-[10px]">Abrir &gt;</span>
+                                </div>
+                                <p class="text-[10px] text-gray-600 dark:text-gray-300"><b>Por:</b> ${quem} | <b>Colab:</b> ${t.colaborador || '-'}</p>
+                                <p class="text-[10px] text-gray-500 dark:text-gray-400 truncate"><b>Resultado:</b> ${detalhe}</p>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                    if (encontrados.length > 15) {
+                        html += `<p class="text-[10px] text-gray-400 italic">Exibindo os 15 primeiros de ${encontrados.length} registros.</p>`;
+                    }
+                }
+                adicionarBalaoIa(html);
+                return;
+            }
+
+            // AÇÃO 3: SUBSTITUIR EM LOTE (COM CONFIRMAÇÃO)
+            if (cmd.acao === 'substituir' && cmd.substituicao) {
+                const { camposAlvo, valorAntigo } = cmd.substituicao;
+                let valorNovo = cmd.substituicao.valorNovo;
+                const antigoNorm = normalizarTextoIa(valorAntigo);
+
+                // Se pediu para puxar automaticamente da planilha LDAP
+                if (valorNovo && valorNovo.startsWith('AUTO_LDAP_')) {
+                    const regLdap = baseLdap.find(item =>
+                        normalizarTextoIa(item.nome).includes(antigoNorm) ||
+                        normalizarTextoIa(item.usuario) === antigoNorm
+                    );
+                    if (!regLdap) {
+                        adicionarBalaoIa(`<p class="text-red-500">Não encontrei <b>"${valorAntigo}"</b> na planilha LDAP para buscar o valor automaticamente.</p>`);
+                        return;
+                    }
+                    if (valorNovo === 'AUTO_LDAP_USUARIO') valorNovo = regLdap.usuario;
+                    if (valorNovo === 'AUTO_LDAP_NOME') valorNovo = regLdap.nome;
+                    if (valorNovo === 'AUTO_LDAP_TL') valorNovo = regLdap.tl;
+                }
+
+                const campos = (camposAlvo && camposAlvo.length > 0)
+                    ? camposAlvo
+                    : ['registradoPor', 'solicitadoPor', 'auditadoPickingPor', 'auditadoPackingPor', 'auditadoPor'];
+
+                const alteracoes = [];
+                tarefasCache.forEach(t => {
+                    const updateObj = {};
+                    campos.forEach(campo => {
+                        const valAtual = t[campo];
+                        if (valAtual && normalizarTextoIa(valAtual).includes(antigoNorm) && valAtual !== valorNovo) {
+                            updateObj[campo] = valorNovo;
+                        }
+                    });
+                    if (Object.keys(updateObj).length > 0) {
+                        alteracoes.push({ id: t.id, tote: t.tote, updateObj });
+                    }
+                });
+
+                if (alteracoes.length === 0) {
+                    adicionarBalaoIa(`<p class="text-gray-500">Nenhum registro encontrado com <b>"${valorAntigo}"</b> nos campos selecionados.</p>`);
+                    return;
+                }
+
+                substituicaoIaPendente = { alteracoes, valorAntigo, valorNovo, campos };
+                adicionarBalaoIa(`
+                    <p class="font-bold text-amber-600 dark:text-amber-400">Confirmação de Alteração em Lote</p>
+                    <p>Encontrei <b>${alteracoes.length} registro(s)</b> contendo <b>"${valorAntigo}"</b>.</p>
+                    <p>Novo valor: <span class="px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 font-bold">${valorNovo}</span></p>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="confirmarSubstituicaoIa(this)" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-1.5 rounded-lg font-bold text-xs shadow">Confirmar (${alteracoes.length})</button>
+                        <button onclick="cancelarSubstituicaoIa(this)" class="bg-gray-400 hover:bg-gray-500 text-white px-3 py-1.5 rounded-lg font-bold text-xs">Cancelar</button>
+                    </div>
+                `);
+            }
+        };
+
+        window.confirmarSubstituicaoIa = async (btnEl) => {
+            if (!SOU_ADMIN || !substituicaoIaPendente) return;
+            const { alteracoes, valorAntigo, valorNovo } = substituicaoIaPendente;
+            btnEl.disabled = true;
+            btnEl.innerText = "Atualizando...";
+
+            try {
+                // Divide em lotes de 450 (limite do Firestore é 500 por batch)
+                for (let i = 0; i < alteracoes.length; i += 450) {
+                    const lote = alteracoes.slice(i, i + 450);
+                    const batch = writeBatch(db);
+                    lote.forEach(item => {
+                        batch.update(doc(db, "tarefas", item.id), item.updateObj);
+                    });
+                    await batch.commit();
+                }
+
+                window.registrarNaPlanilha({
+                    acao: "Alteração em Lote via IA Admin",
+                    usuario: usuarioAtual || 'Admin',
+                    detalhes: `Trocado "${valorAntigo}" por "${valorNovo}" em ${alteracoes.length} registros`
+                });
+
+                btnEl.closest('div').innerHTML = `<span class="text-green-600 dark:text-green-400 font-bold">✓ ${alteracoes.length} registros atualizados com sucesso!</span>`;
+                mostrarToast(`${alteracoes.length} registros atualizados pela IA!`);
+            } catch (erro) {
+                console.error("Erro na alteração em lote da IA:", erro);
+                mostrarToast("Erro ao salvar alterações no banco de dados.");
+            } finally {
+                substituicaoIaPendente = null;
+            }
+        };
+
+        window.cancelarSubstituicaoIa = (btnEl) => {
+            substituicaoIaPendente = null;
+            btnEl.closest('div').innerHTML = `<span class="text-gray-400 italic">Alteração cancelada.</span>`;
+        };
 
         // Carrega base de colaboradores/TLs da planilha LDAP e verifica login ativo
         window.carregarBaseLdap();
