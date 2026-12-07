@@ -906,7 +906,7 @@
         };
 
         // INTEGRAÇÃO COM A PLANILHA LDAP (AUTOCOMPLETE COLABORADOR + TEAM LEADER AUTOMÁTICO)
-        const URL_PLANILHA_LDAP = "https://script.google.com/macros/s/AKfycbzRQ4P0V3iv-8NnEngXBS6domXKa4KQs2nIiD8xojH91ghi2wqmMPUtr3eD4vv5QBg/exec";
+        const URL_PLANILHA_LDAP = "https://script.google.com/macros/s/AKfycbwM-PqVvafZX7daNLrn0nGP8MuGEaX2wZoCYnrICu2rIZmNy1AvLsY0XvucYvCFKM2A/exec";
         let baseLdap = [];
 
         window.carregarBaseLdap = async () => {
@@ -1106,7 +1106,7 @@
         };
 
         window.registrarNaPlanilha = async function(dados) {
-            const urlWebAppData = "https://script.google.com/macros/s/AKfycbzRQ4P0V3iv-8NnEngXBS6domXKa4KQs2nIiD8xojH91ghi2wqmMPUtr3eD4vv5QBg/exec";
+            const urlWebAppData = "https://script.google.com/macros/s/AKfycbwM-PqVvafZX7daNLrn0nGP8MuGEaX2wZoCYnrICu2rIZmNy1AvLsY0XvucYvCFKM2A/exec";
             try {
                 const resposta = await fetch(urlWebAppData, { method: 'POST', body: JSON.stringify(dados) });
                 const resultado = await resposta.json();
