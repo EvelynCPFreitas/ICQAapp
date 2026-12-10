@@ -956,7 +956,7 @@
             return true;
         };
 
-        // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
+        // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB, HV PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
         window.validarMz = (inputEl) => {
             if (!inputEl) return true;
             const valor = inputEl.value.trim().toUpperCase();
@@ -970,11 +970,11 @@
                 return false;
             }
 
-            const prefixosPermitidos = ['MZ', 'BL', 'RB'];
+            const prefixosPermitidos = ['MZ', 'BL', 'RB', 'HV'];
             const duasPrimeirasLetras = valor.slice(0, 2);
 
             if (!prefixosPermitidos.includes(duasPrimeirasLetras)) {
-                mostrarToast("O campo MZ deve começar obrigatoriamente com MZ, BL ou RB.");
+                mostrarToast("O campo MZ deve começar obrigatoriamente com MZ, BL, RB ou HV.");
                 inputEl.focus();
                 return false;
             }
