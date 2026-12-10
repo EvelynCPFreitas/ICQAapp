@@ -956,7 +956,7 @@
             return true;
         };
 
-        // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB, HV PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
+         // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB, HV PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
         window.validarMz = (inputEl) => {
             if (!inputEl) return true;
             const valor = inputEl.value.trim().toUpperCase();
@@ -981,7 +981,6 @@
 
             return true;
         };
-
         // VALIDAÇÃO E MÁSCARA DO PADRÃO MELI (EXATAMENTE 4 LETRAS + 5 NÚMEROS)
         window.formatarInputMeli = (inputEl) => {
             let val = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
