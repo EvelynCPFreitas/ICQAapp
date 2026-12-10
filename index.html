@@ -83,7 +83,7 @@
                 <div class="max-w-xl mx-auto bg-lightCard dark:bg-darkCard p-8 rounded-xl shadow-sm border border-borderGray/30">
                     <h2 class="text-2xl font-bold text-black dark:text-darkText mb-6">Nova Solicitação</h2>
                     <form id="form-solicitacao" class="space-y-4" onsubmit="event.preventDefault(); salvarSolicitacao();">
-                        <input type="text" id="sol_mz" placeholder="MZ" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <input type="text" id="sol_mz" onchange="validarMz(this)" placeholder="MZ" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="text" id="sol_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="number" id="sol_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="text" id="sol_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -882,7 +882,7 @@
 
         const OPCOES_ETD = ["00:00", "04:00", "08:00", "10:00", "12:00", "14:00", "15:00", "16:00", "17:00", "20:00", "22:00"];
 
-        // VALIDAÇÃO DO NOME DO COLABORADOR (PICKING E PACKING)
+        // VALIDAÇÃO DO NOME DO COLABORADOR (ACEITA MAIÚSCULO E MINÚSCULO E PADRONIZA VIA LDAP)
         window.validarNomeColaborador = (inputEl) => {
             const valor = inputEl.value.trim();
             if (!valor) {
@@ -892,7 +892,7 @@
             }
 
             if (/[^a-zA-ZÀ-ÿ\s'-]/.test(valor)) {
-                mostrarToast("O nome do colaborador não pode conter símbolos como '.', '?' ou '/'.");
+                mostrarToast("O nome do colaborador não pode conter números ou símbolos como '.', '?' ou '/'.");
                 inputEl.focus();
                 return false;
             }
@@ -914,6 +914,43 @@
 
             if (termosBloqueados.includes(normalizado)) {
                 mostrarToast("Não é permitido inserir 'SN', 'Sem Nome' ou 'Sem'. Informe o colaborador válido.");
+                inputEl.focus();
+                return false;
+            }
+
+            // Padroniza o nome conforme a planilha LDAP (independente de ter sido digitado em maiúsculo ou minúsculo)
+            if (typeof baseLdap !== 'undefined' && baseLdap.length > 0) {
+                const encontrado = baseLdap.find(
+                    item => item.nome.trim().toLowerCase() === valor.toLowerCase() ||
+                            item.usuario.trim().toLowerCase() === valor.toLowerCase()
+                );
+                if (encontrado) {
+                    inputEl.value = encontrado.nome.trim();
+                }
+            }
+
+            return true;
+        };
+
+        // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
+        window.validarMz = (inputEl) => {
+            if (!inputEl) return true;
+            const valor = inputEl.value.trim().toUpperCase();
+            inputEl.value = valor;
+
+            if (!valor) return true;
+
+            if (valor.startsWith('WKS')) {
+                mostrarToast("Procure no Relatório por movimentação de estoque no WMS por TOTE e Meli para achar o endereço de Robotics", 6000);
+                inputEl.focus();
+                return false;
+            }
+
+            const prefixosPermitidos = ['MZ', 'BL', 'RB'];
+            const duasPrimeirasLetras = valor.slice(0, 2);
+
+            if (!prefixosPermitidos.includes(duasPrimeirasLetras)) {
+                mostrarToast("O campo MZ deve começar obrigatoriamente com MZ, BL ou RB.");
                 inputEl.focus();
                 return false;
             }
@@ -1134,7 +1171,7 @@
 
         // SISTEMA DE NOTIFICAÇÃO TOAST FLUTUANTE
         let toastTimeout = null;
-        window.mostrarToast = function(mensagem) {
+        window.mostrarToast = function(mensagem, duracao = 3500) {
             const container = document.getElementById('toast-container');
             const msgEl = document.getElementById('toast-mensagem');
             if (!container || !msgEl) return;
@@ -1147,7 +1184,7 @@
             toastTimeout = setTimeout(() => {
                 container.classList.remove('opacity-100', 'translate-y-0');
                 container.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-            }, 3000);
+            }, duracao);
         };
 
         window.registrarNaPlanilha = async function(dados) {
@@ -1478,6 +1515,9 @@
         let dadosSolicitacaoPendente = null;
 
         window.salvarSolicitacao = async () => {
+            const inputMz = document.getElementById('sol_mz');
+            if (!validarMz(inputMz)) return;
+
             const inputMeliPrincipal = document.getElementById('sol_meli');
             if (!validarMeli(inputMeliPrincipal)) return;
 
@@ -1485,7 +1525,7 @@
             const sobrouProduto = sobraRadio ? sobraRadio.value : 'Nao';
             const tote = document.getElementById('sol_tote').value.trim();
             const meli = inputMeliPrincipal.value.trim();
-            const mz = document.getElementById('sol_mz').value.trim();
+            const mz = inputMz.value.trim();
             const qtd = document.getElementById('sol_qtd').value.trim();
             const dataVal = document.getElementById('sol_data').value;
             const etd = document.getElementById('sol_etd').value;
