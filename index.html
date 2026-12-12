@@ -2214,6 +2214,23 @@
             }
         };
 
+        // LIBERAÇÃO DE BLOQUEIO EXCLUSIVA PARA ADMIN
+        window.liberarBloqueioAuditoria = async (id) => {
+            if (!SOU_ADMIN) {
+                mostrarToast("Apenas administradores podem liberar registros bloqueados.");
+                return;
+            }
+            try {
+                await updateDoc(doc(db, "tarefas", id), {
+                    auditandoPor: null
+                });
+                mostrarToast("Bloqueio liberado com sucesso!");
+            } catch (err) {
+                console.error("Erro ao liberar bloqueio:", err);
+                mostrarToast("Erro ao tentar liberar o bloqueio.");
+            }
+        };
+
         window.renderizarAuditoriaPicking = () => {
             const container = document.getElementById('lista-auditoria-picking');
             if (!container) return;
@@ -2241,14 +2258,24 @@
                     </div>`;
                 }
 
-                let avisoAuditandoHTML = '';
-                if (d.auditandoPor && d.auditandoPor !== usuarioAtual) {
-                    avisoAuditandoHTML = `
-                        <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full mb-1 whitespace-nowrap animate-pulse">
-                            Auditando por ${d.auditandoPor}
-                        </span>
-                    `;
-                }
+                const emAuditoriaPorOutro = Boolean(d.auditandoPor && d.auditandoPor !== usuarioAtual);
+                const bloqueadoParaMim = emAuditoriaPorOutro && !SOU_ADMIN;
+
+                const avisoAuditandoHTML = emAuditoriaPorOutro
+                    ? `<span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-2.5 py-0.5 rounded-full mb-1 whitespace-nowrap flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Auditando por ${d.auditandoPor}
+                       </span>`
+                    : '';
+
+                const btnLiberarAdminHTML = (SOU_ADMIN && d.auditandoPor)
+                    ? `<button type="button" onclick="liberarBloqueioAuditoria('${d.id}')" title="Liberar registro para outros usuários" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold shrink-0 flex items-center gap-1">
+                        <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Liberar
+                       </button>`
+                    : '';
+
+                const btnAuditarHTML = bloqueadoParaMim
+                    ? `<button type="button" disabled class="px-4 py-2 bg-gray-400 dark:bg-gray-600 text-white rounded text-xs font-bold shrink-0 opacity-60 cursor-not-allowed">Bloqueado</button>`
+                    : `<button type="button" onclick="abrirModalAuditoria('${d.id}', 'picking')" class="px-4 py-2 bg-primaryBtn text-white rounded text-xs font-bold shrink-0 hover:opacity-90">Auditar Picking</button>`;
 
                 card.innerHTML = `
                     <div class="flex flex-col flex-wrap w-full pr-4">
@@ -2260,11 +2287,15 @@
                     </div>
                     <div class="flex flex-col items-end shrink-0">
                         ${avisoAuditandoHTML}
-                        <button onclick="abrirModalAuditoria('${d.id}', 'picking')" class="px-4 py-2 bg-primaryBtn text-white rounded text-xs font-bold shrink-0">Auditar Picking</button>
+                        <div class="flex items-center gap-2">
+                            ${btnLiberarAdminHTML}
+                            ${btnAuditarHTML}
+                        </div>
                     </div>
                 `;
                 container.appendChild(card);
             });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         };
 
         window.renderizarAuditoriaPacking = () => {
@@ -2280,17 +2311,42 @@
             pendentes.forEach(d => {
                 const card = document.createElement('div');
                 card.className = "bg-lightCard dark:bg-darkCard p-4 rounded border border-borderGray/30 shadow-sm flex justify-between items-center dark:text-white";
+                
+                const emAuditoriaPorOutro = Boolean(d.auditandoPor && d.auditandoPor !== usuarioAtual);
+                const bloqueadoParaMim = emAuditoriaPorOutro && !SOU_ADMIN;
+
+                const avisoAuditandoHTML = emAuditoriaPorOutro
+                    ? `<span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-2.5 py-0.5 rounded-full mb-1 whitespace-nowrap flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Auditando por ${d.auditandoPor}
+                       </span>`
+                    : '';
+
+                const btnLiberarAdminHTML = (SOU_ADMIN && d.auditandoPor)
+                    ? `<button type="button" onclick="liberarBloqueioAuditoria('${d.id}')" title="Liberar registro para outros usuários" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold shrink-0 flex items-center gap-1">
+                        <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Liberar
+                       </button>`
+                    : '';
+
+                const btnAuditarHTML = bloqueadoParaMim
+                    ? `<button type="button" disabled class="px-4 py-2 bg-gray-400 dark:bg-gray-600 text-white rounded text-xs font-bold shrink-0 opacity-60 cursor-not-allowed">Bloqueado</button>`
+                    : `<button type="button" onclick="abrirModalAuditoria('${d.id}', 'packing')" class="px-4 py-2 bg-primaryBtn text-white rounded text-xs font-bold shrink-0 hover:opacity-90">Auditar Packing</button>`;
+
                 card.innerHTML = `
-                    <div class="flex items-center gap-4 flex-wrap">
+                    <div class="flex items-center gap-4 flex-wrap pr-4">
                         <p><b>TOTE:</b> ${d.tote} | <b>MELI:</b> ${d.meli} | <b>MZ:</b> ${d.mz} | <b>ETD:</b> ${d.etd || '-'}</p>
                         <p class="text-xs text-gray-500 dark:text-darkText"><b>Data:</b> ${formatarDataBR(d.data)} | Qtd: ${d.qtd}</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="abrirModalAuditoria('${d.id}', 'packing')" class="px-4 py-2 bg-primaryBtn text-white rounded text-xs font-bold shrink-0">Auditar Packing</button>
+                    <div class="flex flex-col items-end shrink-0">
+                        ${avisoAuditandoHTML}
+                        <div class="flex items-center gap-2">
+                            ${btnLiberarAdminHTML}
+                            ${btnAuditarHTML}
+                        </div>
                     </div>
                 `;
                 container.appendChild(card);
             });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         };
 
         window.renderizarLostSalvo = () => {
@@ -2560,16 +2616,29 @@
             renderizarDashboard();
         };
 
-        window.abrirModalAuditoria = (id, tipo) => {
+        window.abrirModalAuditoria = async (id, tipo) => {
+            const tarefa = tarefasCache.find(t => t.id === id);
+            if (!tarefa) return;
+
+            // Bloqueia para outros usuários comuns se já estiver em auditoria
+            if (tarefa.auditandoPor && tarefa.auditandoPor !== usuarioAtual && !SOU_ADMIN) {
+                mostrarToast(`Este caso está bloqueado pois está sendo auditado por ${tarefa.auditandoPor}.`);
+                renderizarTudo();
+                return;
+            }
+
             currentModalId = id;
             currentModalTipo = tipo;
-            const tarefa = tarefasCache.find(t => t.id === id);
-            if(!tarefa) return;
 
-            if (tipo === 'picking' && usuarioAtual) {
-                updateDoc(doc(db, "tarefas", id), {
-                    auditandoPor: usuarioAtual
-                }).catch(err => console.error("Erro ao marcar auditoria em andamento:", err));
+            // Grava o usuário atual como detentor do bloqueio (apenas se ainda não estiver bloqueado ou se for o próprio usuário)
+            if (usuarioAtual && (!tarefa.auditandoPor || tarefa.auditandoPor === usuarioAtual)) {
+                try {
+                    await updateDoc(doc(db, "tarefas", id), {
+                        auditandoPor: usuarioAtual
+                    });
+                } catch (err) {
+                    console.error("Erro ao bloquear registro para auditoria:", err);
+                }
             }
 
             document.getElementById('modal-titulo').innerText = tipo === 'picking' ? "Auditoria Picking" : "Auditoria Packing";
@@ -2628,15 +2697,9 @@
 
         window.fecharModalAuditoria = (foiSalvo = false) => {
             document.getElementById('modal-auditoria').classList.add('hidden');
-
-            if (!foiSalvo && currentModalId && currentModalTipo === 'picking') {
-                const tarefa = tarefasCache.find(t => t.id === currentModalId);
-                if (tarefa && tarefa.auditandoPor === usuarioAtual) {
-                    updateDoc(doc(db, "tarefas", currentModalId), {
-                        auditandoPor: null
-                    }).catch(err => console.error("Erro ao liberar auditoria:", err));
-                }
-            }
+            // O bloqueio permanece ativo caso não tenha sido salvo; apenas o Admin pode liberar manualmente
+            currentModalId = null;
+            currentModalTipo = null;
         };
 
         window.tratarFisicoSistemico = (valor) => {
@@ -2653,10 +2716,11 @@
         window.fecharConfirmacaoSemDivergencia = () => document.getElementById('modal-confirmacao-sem-div').classList.add('hidden');
 
         window.confirmarSemDivergenciaEnvio = async () => {
+            const idAlvo = currentModalId;
             fecharConfirmacaoSemDivergencia();
             fecharModalAuditoria(true);
-            if(currentModalId) {
-                await updateDoc(doc(db, "tarefas", currentModalId), {
+            if(idAlvo) {
+                await updateDoc(doc(db, "tarefas", idAlvo), {
                     status: 'Aguardando Auditoria Packing', 
                     status_fisico: 'Sim', 
                     resultado_auditoria: 'Sem divergência',
@@ -2684,7 +2748,8 @@
             const observacao = document.getElementById('picking_observacao').value;
 
             if(currentModalId) {
-                await updateDoc(doc(db, "tarefas", currentModalId), {
+                const idAlvo = currentModalId;
+                await updateDoc(doc(db, "tarefas", idAlvo), {
                     status: 'Auditado', 
                     status_fisico: 'Nao', 
                     culpabilidade: culpabilidade, 
@@ -2700,9 +2765,9 @@
                 });
 
                 if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === currentModalId);
+                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
                     await window.registrarNotificacaoOutros(
-                        currentModalId,
+                        idAlvo,
                         tarefa?.tote,
                         tarefa?.mz,
                         tarefa?.meli,
@@ -2714,7 +2779,7 @@
                 window.registrarNaPlanilha({
                     comportamento: "Salvar Auditoria Picking Divergência",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${currentModalId} | Culpabilidade: ${culpabilidade}`
+                    detalhes: `ID: ${idAlvo} | Culpabilidade: ${culpabilidade}`
                 });
 
                 fecharModalAuditoria(true);
@@ -2736,7 +2801,8 @@
             const observacao = document.getElementById('packing_observacao').value;
 
             if(currentModalId) {
-                await updateDoc(doc(db, "tarefas", currentModalId), { 
+                const idAlvo = currentModalId;
+                await updateDoc(doc(db, "tarefas", idAlvo), { 
                     status: 'Auditado', 
                     resultado_auditoria: culpabilidade,
                     colaborador: colaborador,
@@ -2744,13 +2810,14 @@
                     observacao: observacao,
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
-                    auditadoPor: usuarioAtual
+                    auditadoPor: usuarioAtual,
+                    auditandoPor: null
                 });
 
                 if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === currentModalId);
+                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
                     await window.registrarNotificacaoOutros(
-                        currentModalId,
+                        idAlvo,
                         tarefa?.tote,
                         tarefa?.mz,
                         tarefa?.meli,
@@ -2762,7 +2829,7 @@
                 window.registrarNaPlanilha({
                     comportamento: "Salvar Auditoria Packing",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${currentModalId} | Culpabilidade: ${culpabilidade}`
+                    detalhes: `ID: ${idAlvo} | Culpabilidade: ${culpabilidade}`
                 });
 
                 fecharModalAuditoria(true);
@@ -2776,6 +2843,7 @@
             const colaborador = colaboradorInput.value.trim();
 
             if(currentModalId) {
+                const idAlvo = currentModalId;
                 const culpabilidadeEl = document.querySelector('input[name="culpabilidade_packing"]:checked');
                 const ehOutros = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
                 let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
@@ -2784,7 +2852,7 @@
                 const tl = document.getElementById('packing_tl').value;
                 const observacao = document.getElementById('packing_observacao').value;
 
-                await updateDoc(doc(db, "tarefas", currentModalId), { 
+                await updateDoc(doc(db, "tarefas", idAlvo), { 
                     status: 'Lost Salvo', 
                     resultado_auditoria: culpabilidade,
                     colaborador: colaborador,
@@ -2792,13 +2860,14 @@
                     observacao: observacao,
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
-                    auditadoPor: usuarioAtual
+                    auditadoPor: usuarioAtual,
+                    auditandoPor: null
                 });
 
                 if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === currentModalId);
+                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
                     await window.registrarNotificacaoOutros(
-                        currentModalId,
+                        idAlvo,
                         tarefa?.tote,
                         tarefa?.mz,
                         tarefa?.meli,
@@ -2810,7 +2879,7 @@
                 window.registrarNaPlanilha({
                     acao: "Movido para Lost Salvo via Packing",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${currentModalId}`
+                    detalhes: `ID: ${idAlvo}`
                 });
 
                 fecharModalAuditoria(true);
@@ -2844,6 +2913,7 @@
             const colaborador = colaboradorInput.value.trim();
 
             if (currentModalId) {
+                const idAlvo = currentModalId;
                 const culpabilidadeEl = document.querySelector('input[name="culpabilidade_packing"]:checked');
                 const ehOutrosCulp = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
                 let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
@@ -2857,7 +2927,7 @@
                 const tl = document.getElementById('packing_tl').value;
                 const observacao = document.getElementById('packing_observacao').value;
 
-                await updateDoc(doc(db, "tarefas", currentModalId), {
+                await updateDoc(doc(db, "tarefas", idAlvo), {
                     status: 'Lost Salvo',
                     alternativa: alternativa,
                     resultado_auditoria: culpabilidade,
@@ -2866,14 +2936,15 @@
                     observacao: observacao,
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
-                    auditadoPor: usuarioAtual
+                    auditadoPor: usuarioAtual,
+                    auditandoPor: null
                 });
 
                 if (ehOutrosCulp || ehOutrosAlt) {
-                    const tarefa = tarefasCache.find(t => t.id === currentModalId);
+                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
                     const texto = ehOutrosCulp ? culpabilidade : alternativa;
                     await window.registrarNotificacaoOutros(
-                        currentModalId,
+                        idAlvo,
                         tarefa?.tote,
                         tarefa?.mz,
                         tarefa?.meli,
@@ -2885,7 +2956,7 @@
                 window.registrarNaPlanilha({
                     acao: "Movido para Lost Salvo via Packing",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${currentModalId} | Alternativa: ${alternativa}`
+                    detalhes: `ID: ${idAlvo} | Alternativa: ${alternativa}`
                 });
 
                 fecharModalAuditoria(true);
