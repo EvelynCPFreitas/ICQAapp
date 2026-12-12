@@ -1844,6 +1844,9 @@
             if (tarefa.adicionadoPackingManual) {
                 const dataPackingFormatada = formatarDataHoraCriacao(tarefa.auditadoPackingEm || tarefa.criadoEm);
                 const dataPackingHTML = dataPackingFormatada && dataPackingFormatada !== '-' ? ` <span class="opacity-50 text-xs">(${dataPackingFormatada})</span>` : '';
+                if (tarefa.auditadoPackingPor) {
+                    htmlDetalhes += `<p><b>Login Auditoria Packing:</b> ${tarefa.auditadoPackingPor}${dataPackingHTML}</p>`;
+                }
                 htmlDetalhes += `<p><b>Resultado Auditoria Packing:</b> ${tarefa.resultado_auditoria || '-'}${dataPackingHTML}</p>`;
             } else {
                 if (tarefa.auditadoPickingPor || (tarefa.status_fisico && tarefa.status_fisico !== 'Pendente')) {
@@ -2053,6 +2056,8 @@
             const resPickingAtual = tarefa.resultado_picking || (tarefa.status_fisico === 'Sim' ? 'Sem divergência' : tarefa.culpabilidade || 'Aguardando');
             const resPackingAtual = tarefa.resultado_auditoria || 'Aguardando';
             const loginRegistrado = tarefa.registradoPor || tarefa.solicitadoPor || '';
+            const loginPickingAtual = tarefa.auditadoPickingPor || tarefa.auditadoPor || '';
+            const loginPackingAtual = tarefa.auditadoPackingPor || '';
 
             const etdAtual = (tarefa.etd || '').trim();
             const listaEtdsEdit = [...OPCOES_ETD];
@@ -2103,10 +2108,20 @@
                     </div>
 
                     <div>
+                        <label class="font-bold block dark:text-darkText">Login Auditoria Picking:</label>
+                        <input type="text" id="edit_login_picking" value="${loginPickingAtual}" placeholder="Login que auditou Picking..." class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
+                    </div>
+
+                    <div>
                         <label class="font-bold block text-blue-600 dark:text-blue-400">Resultado Auditoria Picking:</label>
                         <select id="edit_res_picking" class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                             ${opcoesPicking.map(op => `<option value="${op}" ${resPickingAtual === op ? 'selected' : ''}>${op}</option>`).join('')}
                         </select>
+                    </div>
+
+                    <div>
+                        <label class="font-bold block dark:text-darkText">Login Auditoria Packing:</label>
+                        <input type="text" id="edit_login_packing" value="${loginPackingAtual}" placeholder="Login que auditou Packing..." class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                     </div>
 
                     <div>
@@ -2148,7 +2163,9 @@
             try {
                 const resPickingVal = document.getElementById('edit_res_picking').value;
                 const resPackingVal = document.getElementById('edit_res_packing').value;
-                const registradoPorVal = document.getElementById('edit_registrado_por').value;
+                const registradoPorVal = document.getElementById('edit_registrado_por').value.trim();
+                const loginPickingVal = document.getElementById('edit_login_picking').value.trim();
+                const loginPackingVal = document.getElementById('edit_login_packing').value.trim();
                 const statusSelecionado = document.getElementById('edit_status').value;
 
                 const dadosAtualizados = {
@@ -2160,6 +2177,9 @@
                     etd: document.getElementById('edit_etd').value,
                     registradoPor: registradoPorVal,
                     solicitadoPor: registradoPorVal,
+                    auditadoPickingPor: loginPickingVal || null,
+                    auditadoPor: loginPickingVal || null,
+                    auditadoPackingPor: loginPackingVal || null,
                     resultado_picking: resPickingVal,
                     resultado_auditoria: resPackingVal,
                     colaborador: document.getElementById('edit_colaborador').value,
@@ -2180,7 +2200,7 @@
                 window.registrarNaPlanilha({
                     acao: "Edição de Task",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${id} | Status: ${statusSelecionado} | Picking: ${resPickingVal} | Packing: ${resPackingVal}`
+                    detalhes: `ID: ${id} | Status: ${statusSelecionado} | Login Picking: ${loginPickingVal || '-'} (${resPickingVal}) | Login Packing: ${loginPackingVal || '-'} (${resPackingVal})`
                 });
 
                 mostrarToast("Informações atualizadas com sucesso!");
