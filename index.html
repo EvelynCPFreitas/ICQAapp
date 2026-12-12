@@ -2156,7 +2156,7 @@
                     mz: document.getElementById('edit_mz').value,
                     meli: inputMeli.value.trim(),
                     qtd: document.getElementById('edit_qtd').value,
-                    status: statusSelecionado,
+                    status: statusSelecionado, // Respeita explicitamente o status selecionado pelo Admin
                     etd: document.getElementById('edit_etd').value,
                     registradoPor: registradoPorVal,
                     solicitadoPor: registradoPorVal,
@@ -2169,9 +2169,6 @@
 
                 if (resPickingVal === 'Sem divergência') {
                     dadosAtualizados.status_fisico = 'Sim';
-                    if (resPackingVal === 'Aguardando' || resPackingVal === 'Sem divergência') {
-                        dadosAtualizados.status = 'Aguardando Auditoria Packing';
-                    }
                 } else if (resPickingVal !== 'Aguardando') {
                     dadosAtualizados.status_fisico = 'Nao';
                     dadosAtualizados.culpabilidade = resPickingVal;
@@ -2183,7 +2180,7 @@
                 window.registrarNaPlanilha({
                     acao: "Edição de Task",
                     usuario: usuarioAtual || 'Anônimo',
-                    detalhes: `ID: ${id} | Picking: ${resPickingVal} | Packing: ${resPackingVal}`
+                    detalhes: `ID: ${id} | Status: ${statusSelecionado} | Picking: ${resPickingVal} | Packing: ${resPackingVal}`
                 });
 
                 mostrarToast("Informações atualizadas com sucesso!");
