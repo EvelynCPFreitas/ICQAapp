@@ -84,7 +84,7 @@
                     <h2 class="text-2xl font-bold text-black dark:text-darkText mb-6">Nova Solicitação</h2>
                     <form id="form-solicitacao" class="space-y-4" onsubmit="event.preventDefault(); salvarSolicitacao();">
                         <input type="text" id="sol_mz" onchange="validarMz(this)" placeholder="MZ" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
-                        <input type="text" id="sol_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <input type="text" id="sol_meli" maxlength="13" oninput="formatarInputMeli(this)" placeholder="MELI / EAN" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="number" id="sol_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         <input type="text" id="sol_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                         
@@ -133,14 +133,14 @@
                             
                             <div id="container-melis" class="space-y-2">
                                 <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                                    <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
+                                    <input type="text" maxlength="13" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI / EAN">
                                     <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                                     <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                                 </div>
                             </div>
 
                             <button type="button" onclick="adicionarCampoMeli()" class="mt-2 px-3 py-1.5 text-xs font-bold border border-orange-500 text-orange-600 rounded-full hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors">
-                                + Adicionar Meli
+                                + Adicionar Meli / EAN
                             </button>
                         </div>
 
@@ -317,7 +317,7 @@
                             <tr class="border-b border-borderGray/30 text-xs uppercase">
                                 <th class="p-2">TOTE</th>
                                 <th class="p-2">MZ</th>
-                                <th class="p-2">Meli</th>
+                                <th class="p-2">Meli / EAN</th>
                                 <th class="p-2">Quantidade</th>
                                 <th class="p-2">Status</th>
                                 <th class="p-2">ETD</th>
@@ -361,7 +361,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Auditoria Packing</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="apk_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="apk_meli" maxlength="13" oninput="formatarInputMeli(this)" placeholder="MELI / EAN" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="apk_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="apk_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -641,7 +641,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost Salvo</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="ls_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="ls_meli" maxlength="13" oninput="formatarInputMeli(this)" placeholder="MELI / EAN" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="ls_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="ls_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -687,7 +687,7 @@
         <div class="bg-lightCard dark:bg-darkCard p-6 rounded-xl max-w-md w-full dark:text-white shadow-xl border border-borderGray/30 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold mb-4">Lost não localizado</h2>
             <form class="space-y-3" onsubmit="event.preventDefault();">
-                <input type="text" id="lnl_meli" maxlength="9" oninput="formatarInputMeli(this)" placeholder="MELI" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                <input type="text" id="lnl_meli" maxlength="13" oninput="formatarInputMeli(this)" placeholder="MELI / EAN" required class="w-full p-2 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="number" id="lnl_qtd" placeholder="QUANTIDADE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_tote" placeholder="TOTE" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                 <input type="text" id="lnl_id_pedido" placeholder="ID PEDIDO" required class="w-full p-2 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
@@ -981,21 +981,34 @@
 
             return true;
         };
-        // VALIDAÇÃO E MÁSCARA DO PADRÃO MELI (EXATAMENTE 4 LETRAS + 5 NÚMEROS)
+
+        // VALIDAÇÃO E MÁSCARA DO PADRÃO MELI (4 LETRAS + 5 NÚMEROS) OU EAN (8 A 13 NÚMEROS)
         window.formatarInputMeli = (inputEl) => {
             let val = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            let letras = val.slice(0, 4).replace(/[^A-Z]/g, '');
-            let numeros = val.slice(4, 9).replace(/[^0-9]/g, '');
-            inputEl.value = letras + numeros;
+            if (!val) {
+                inputEl.value = '';
+                return;
+            }
+
+            // Se começar com dígito, trata como EAN (apenas números, máximo 13)
+            if (/^[0-9]/.test(val)) {
+                inputEl.value = val.replace(/[^0-9]/g, '').slice(0, 13);
+            } else {
+                // Caso contrário, trata como MELI (4 letras + 5 números)
+                let letras = val.slice(0, 4).replace(/[^A-Z]/g, '');
+                let numeros = val.slice(4, 9).replace(/[^0-9]/g, '');
+                inputEl.value = letras + numeros;
+            }
         };
 
         window.validarMeli = (inputEl) => {
             if (!inputEl) return true;
             const valor = inputEl.value.trim().toUpperCase();
             const padraoMeli = /^[A-Z]{4}[0-9]{5}$/;
+            const padraoEan = /^[0-9]{8,13}$/;
 
-            if (!padraoMeli.test(valor)) {
-                mostrarToast("O MELI deve conter exatamente 4 letras e 5 números.");
+            if (!padraoMeli.test(valor) && !padraoEan.test(valor)) {
+                mostrarToast("Informe um MELI (4 letras + 5 números) ou um EAN válido (8 a 13 números).");
                 inputEl.focus();
                 return false;
             }
@@ -1347,7 +1360,7 @@
                     </div>
                     <div class="space-y-1 dark:text-white">
                         <p><b>Preenchido por:</b> ${n.usuario || '-'}</p>
-                        <p><b>TOTE:</b> <span class="text-primaryBtn dark:text-blue-300 font-bold">${n.tote || '-'}</span> | <b>MZ:</b> ${n.mz || '-'} | <b>MELI:</b> ${n.meli || '-'}</p>
+                        <p><b>TOTE:</b> <span class="text-primaryBtn dark:text-blue-300 font-bold">${n.tote || '-'}</span> | <b>MZ:</b> ${n.mz || '-'} | <b>MELI/EAN:</b> ${n.meli || '-'}</p>
                         <p class="p-2 rounded bg-white dark:bg-black/30 border border-borderGray/20 text-gray-700 dark:text-gray-200">
                             <b>Texto em "Outros":</b> ${n.textoOutro || '-'}
                         </p>
@@ -1373,7 +1386,6 @@
                 mostrarToast("Esta task não foi encontrada (pode ter sido excluída).");
                 return;
             }
-            // Fecha apenas o modal de notificações e abre os detalhes do caso (mantém a notificação pendente até clicar em "Já tratado")
             fecharModalNotificacoesOutros();
             abrirDetalhesTarefa(taskId);
         };
@@ -1414,7 +1426,7 @@
                         </div>
                         <div class="space-y-1 dark:text-white">
                             <p><b>Solicitado por:</b> ${p.usuario || '-'}</p>
-                            <p><b>TOTE:</b> ${p.tote || '-'} | <b>MZ:</b> ${p.mz || '-'} | <b>MELI:</b> ${p.meli || '-'}</p>
+                            <p><b>TOTE:</b> ${p.tote || '-'} | <b>MZ:</b> ${p.mz || '-'} | <b>MELI/EAN:</b> ${p.meli || '-'}</p>
                             ${detalhesPedidoHTML}
                             <p class="text-gray-600 dark:text-gray-300"><b>Motivo:</b> ${p.motivo || '-'}</p>
                         </div>
@@ -1615,7 +1627,7 @@
                 if (containerMelis) {
                     containerMelis.innerHTML = `
                         <div class="row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2">
-                            <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
+                            <input type="text" maxlength="13" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI / EAN">
                             <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                             <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
                         </div>
@@ -1631,7 +1643,7 @@
             const novoBloco = document.createElement('div');
             novoBloco.className = 'row-meli-item border p-2 rounded bg-white dark:bg-black/20 space-y-2 mt-2';
             novoBloco.innerHTML = `
-                <input type="text" maxlength="9" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI">
+                <input type="text" maxlength="13" oninput="formatarInputMeli(this)" class="input-meli w-full p-2 text-xs border rounded uppercase dark:bg-black/20 dark:text-white" placeholder="MELI / EAN">
                 <input type="number" class="input-qtd w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white" placeholder="QUANTIDADE">
                 <button type="button" class="text-red-500 text-xs font-bold underline block text-right w-full mt-1" onclick="removerCampoMeli(this)">Remover</button>
             `;
@@ -1686,7 +1698,7 @@
                 }
 
                 if (sobrasArr.length === 0) {
-                    mostrarToast("Você deve adicionar pelo menos 1 MELI e quantidade do produto sobrando.");
+                    mostrarToast("Você deve adicionar pelo menos 1 MELI ou EAN e quantidade do produto sobrando.");
                     return;
                 }
             }
@@ -1745,7 +1757,7 @@
             window.registrarNaPlanilha({
                 acao: "Nova Solicitação",
                 usuario: usuarioAtual || 'Anônimo',
-                detalhes: `TOTE: ${dadosSolicitacaoPendente.tote} | MELI: ${dadosSolicitacaoPendente.meli} | Sobrou Produto: ${dadosSolicitacaoPendente.sobrou_produto}`
+                detalhes: `TOTE: ${dadosSolicitacaoPendente.tote} | MELI/EAN: ${dadosSolicitacaoPendente.meli} | Sobrou Produto: ${dadosSolicitacaoPendente.sobrou_produto}`
             });
 
             mostrarToast("Solicitação enviada com sucesso!");
@@ -1814,16 +1826,16 @@
             let htmlDetalhes = `
                 <p><b>TOTE:</b> ${tarefa.tote || '-'}</p>
                 <p><b>MZ:</b> ${tarefa.mz || '-'}</p>
-                <p><b>MELI:</b> ${tarefa.meli || '-'}</p>
+                <p><b>MELI / EAN:</b> ${tarefa.meli || '-'}</p>
                 <p><b>Quantidade:</b> ${tarefa.qtd || '-'}</p>
             `;
 
             if (tarefa.sobrou_produto === 'Sim') {
                 let textoSobras = '';
                 if (tarefa.sobras_detalhes && tarefa.sobras_detalhes.length > 0) {
-                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' <span class="mx-1">|</span> ');
+                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI/EAN: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' <span class="mx-1">|</span> ');
                 } else {
-                    textoSobras = `MELI: <b>${tarefa.sobra_meli || '-'}</b> | Qtd: <b>${tarefa.sobra_qtd || '-'}</b>`;
+                    textoSobras = `MELI/EAN: <b>${tarefa.sobra_meli || '-'}</b> | Qtd: <b>${tarefa.sobra_qtd || '-'}</b>`;
                 }
                 htmlDetalhes += `<p class="text-blue-600 dark:text-blue-400 my-1"><b>Produto Sobrando na Caixa:</b> ${textoSobras}</p>`;
             }
@@ -1940,16 +1952,16 @@
             let htmlBase = `
                 <p><b>TOTE:</b> ${tarefa.tote || '-'}</p>
                 <p><b>MZ:</b> ${tarefa.mz || '-'}</p>
-                <p><b>MELI:</b> ${tarefa.meli || '-'}</p>
+                <p><b>MELI / EAN:</b> ${tarefa.meli || '-'}</p>
                 <p><b>Quantidade:</b> ${tarefa.qtd || '-'}</p>
             `;
 
             if (tarefa.sobrou_produto === 'Sim') {
                 let textoSobras = '';
                 if (tarefa.sobras_detalhes && tarefa.sobras_detalhes.length > 0) {
-                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' | ');
+                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI/EAN: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' | ');
                 } else {
-                    textoSobras = `MELI: <b>${tarefa.sobra_meli || '-'}</b> | Qtd: <b>${tarefa.sobra_qtd || '-'}</b>`;
+                    textoSobras = `MELI/EAN: <b>${tarefa.sobra_meli || '-'}</b> | Qtd: <b>${tarefa.sobra_qtd || '-'}</b>`;
                 }
                 htmlBase += `<p class="text-blue-600 dark:text-blue-400 my-1"><b>Produto Sobrando na Caixa:</b> ${textoSobras}</p>`;
             }
@@ -1966,7 +1978,7 @@
                     <div class="pt-3 border-t border-borderGray/30 space-y-2 mt-2">
                         <div>
                             <label class="text-xs font-bold block text-black dark:text-white mb-1">O que deseja editar?</label>
-                            <input type="text" id="pedido_campo_editar" placeholder="Ex: Quantidade, MELI, Tote..." class="w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white dark:border-borderGray outline-none focus:border-primaryBtn">
+                            <input type="text" id="pedido_campo_editar" placeholder="Ex: Quantidade, MELI/EAN, Tote..." class="w-full p-2 text-xs border rounded dark:bg-black/20 dark:text-white dark:border-borderGray outline-none focus:border-primaryBtn">
                         </div>
                         <div>
                             <label class="text-xs font-bold block text-black dark:text-white mb-1">Motivo:</label>
@@ -2078,8 +2090,8 @@
                         <input type="text" id="edit_mz" value="${tarefa.mz || ''}" class="w-full p-1.5 border rounded dark:bg-black/20 dark:text-white dark:border-borderGray">
                     </div>
                     <div>
-                        <label class="font-bold block dark:text-darkText">MELI:</label>
-                        <input type="text" id="edit_meli" ${isCycle ? '' : 'maxlength="9" oninput="formatarInputMeli(this)"'} value="${tarefa.meli || ''}" class="w-full p-1.5 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
+                        <label class="font-bold block dark:text-darkText">MELI / EAN:</label>
+                        <input type="text" id="edit_meli" ${isCycle ? '' : 'maxlength="13" oninput="formatarInputMeli(this)"'} value="${tarefa.meli || ''}" class="w-full p-1.5 border rounded uppercase dark:bg-black/20 dark:text-white dark:border-borderGray">
                     </div>
                     <div>
                         <label class="font-bold block dark:text-darkText">Quantidade:</label>
@@ -2173,7 +2185,7 @@
                     mz: document.getElementById('edit_mz').value,
                     meli: inputMeli.value.trim(),
                     qtd: document.getElementById('edit_qtd').value,
-                    status: statusSelecionado, // Respeita explicitamente o status selecionado pelo Admin
+                    status: statusSelecionado,
                     etd: document.getElementById('edit_etd').value,
                     registradoPor: registradoPorVal,
                     solicitadoPor: registradoPorVal,
@@ -2269,9 +2281,9 @@
                 if (d.sobrou_produto === 'Sim') {
                     let textoSobras = '';
                     if (d.sobras_detalhes && d.sobras_detalhes.length > 0) {
-                        textoSobras = d.sobras_detalhes.map(s => `MELI: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' <span class="mx-1">|</span> ');
+                        textoSobras = d.sobras_detalhes.map(s => `MELI/EAN: <b>${s.meli}</b> | Qtd: <b>${s.qtd}</b>`).join(' <span class="mx-1">|</span> ');
                     } else {
-                        textoSobras = `MELI: <b>${d.sobra_meli || '-'}</b> | Quantidade: <b>${d.sobra_qtd || '-'}</b>`;
+                        textoSobras = `MELI/EAN: <b>${d.sobra_meli || '-'}</b> | Quantidade: <b>${d.sobra_qtd || '-'}</b>`;
                     }
                     infoSobraHTML = `<div class="w-full mt-2 p-2 bg-blue-50/40 dark:bg-black/30 rounded border border-blue-200 dark:border-borderGray text-xs">
                         <span class="font-bold text-primaryBtn dark:text-blue-400">Produto Sobrando na Caixa:</span> ${textoSobras}
@@ -2300,7 +2312,7 @@
                 card.innerHTML = `
                     <div class="flex flex-col flex-wrap w-full pr-4">
                         <div class="flex items-center gap-4 flex-wrap">
-                            <p><b>TOTE:</b> ${d.tote} | <b>MELI:</b> ${d.meli} | <b>MZ:</b> ${d.mz} | <b>ETD:</b> ${d.etd || '-'}</p>
+                            <p><b>TOTE:</b> ${d.tote} | <b>MELI/EAN:</b> ${d.meli} | <b>MZ:</b> ${d.mz} | <b>ETD:</b> ${d.etd || '-'}</p>
                             <p class="text-xs text-gray-500 dark:text-darkText"><b>Data:</b> ${formatarDataBR(d.data)} | Qtd: ${d.qtd}</p>
                         </div>
                         ${infoSobraHTML}
@@ -2353,7 +2365,7 @@
 
                 card.innerHTML = `
                     <div class="flex items-center gap-4 flex-wrap pr-4">
-                        <p><b>TOTE:</b> ${d.tote} | <b>MELI:</b> ${d.meli} | <b>MZ:</b> ${d.mz} | <b>ETD:</b> ${d.etd || '-'}</p>
+                        <p><b>TOTE:</b> ${d.tote} | <b>MELI/EAN:</b> ${d.meli} | <b>MZ:</b> ${d.mz} | <b>ETD:</b> ${d.etd || '-'}</p>
                         <p class="text-xs text-gray-500 dark:text-darkText"><b>Data:</b> ${formatarDataBR(d.data)} | Qtd: ${d.qtd}</p>
                     </div>
                     <div class="flex flex-col items-end shrink-0">
@@ -2382,7 +2394,7 @@
                 card.className = "bg-lightCard dark:bg-darkCard p-4 rounded border border-borderGray/30 shadow-sm flex justify-between items-center dark:text-white";
                 card.innerHTML = `
                     <div class="space-y-1">
-                        <p><b>TOTE:</b> ${d.tote || '-'} | <b>ID PEDIDO:</b> ${d.id_pedido || '-'} | <b>MELI:</b> ${d.meli || '-'} | <b>Qtd:</b> ${d.qtd || '-'} | <b>ETD:</b> ${d.etd || '-'} | <b>Data do ETD:</b> ${formatarDataBR(d.data)}</p>
+                        <p><b>TOTE:</b> ${d.tote || '-'} | <b>ID PEDIDO:</b> ${d.id_pedido || '-'} | <b>MELI/EAN:</b> ${d.meli || '-'} | <b>Qtd:</b> ${d.qtd || '-'} | <b>ETD:</b> ${d.etd || '-'} | <b>Data do ETD:</b> ${formatarDataBR(d.data)}</p>
                         <p class="text-xs text-gray-500 dark:text-gray-300"><b>Alternativa:</b> ${d.alternativa || '-'} | <b>Registrado por:</b> ${d.registradoPor || '-'}</p>
                         <p class="text-xs text-gray-400"><b>Data do registro:</b> ${formatarDataHoraCriacao(d.criadoEm)}</p>
                     </div>
@@ -2404,7 +2416,7 @@
                 card.className = "bg-lightCard dark:bg-darkCard p-4 rounded border border-borderGray/30 shadow-sm flex justify-between items-center dark:text-white";
                 card.innerHTML = `
                     <div class="space-y-1">
-                        <p><b>TOTE:</b> ${d.tote || '-'} | <b>ID PEDIDO:</b> ${d.id_pedido || '-'} | <b>MELI:</b> ${d.meli || '-'} | <b>Qtd:</b> ${d.qtd || '-'} | <b>ETD:</b> ${d.etd || '-'} | <b>Data do ETD:</b> ${formatarDataBR(d.data)}</p>
+                        <p><b>TOTE:</b> ${d.tote || '-'} | <b>ID PEDIDO:</b> ${d.id_pedido || '-'} | <b>MELI/EAN:</b> ${d.meli || '-'} | <b>Qtd:</b> ${d.qtd || '-'} | <b>ETD:</b> ${d.etd || '-'} | <b>Data do ETD:</b> ${formatarDataBR(d.data)}</p>
                         <p class="text-xs text-gray-500 dark:text-gray-300"><b>Alternativa:</b> ${d.alternativa || '-'} | <b>Colaborador:</b> ${d.colaborador || '-'} | <b>TL:</b> ${d.tl || '-'} | <b>Registrado por:</b> ${d.registradoPor || '-'}</p>
                         ${d.observacao ? `<p class="text-xs text-gray-500 dark:text-gray-300"><b>Obs:</b> ${d.observacao}</p>` : ''}
                         <p class="text-xs text-gray-400"><b>Data do registro:</b> ${formatarDataHoraCriacao(d.criadoEm)}</p>
@@ -2640,7 +2652,6 @@
             const tarefa = tarefasCache.find(t => t.id === id);
             if (!tarefa) return;
 
-            // Bloqueia para outros usuários comuns se já estiver em auditoria
             if (tarefa.auditandoPor && tarefa.auditandoPor !== usuarioAtual && !SOU_ADMIN) {
                 mostrarToast(`Este caso está bloqueado pois está sendo auditado por ${tarefa.auditandoPor}.`);
                 renderizarTudo();
@@ -2650,7 +2661,6 @@
             currentModalId = id;
             currentModalTipo = tipo;
 
-            // Grava o usuário atual como detentor do bloqueio (apenas se ainda não estiver bloqueado ou se for o próprio usuário)
             if (usuarioAtual && (!tarefa.auditandoPor || tarefa.auditandoPor === usuarioAtual)) {
                 try {
                     await updateDoc(doc(db, "tarefas", id), {
@@ -2665,7 +2675,7 @@
             
             let htmlDetalhes = `
                 <p><b>TOTE:</b> ${tarefa.tote}</p>
-                <p><b>MELI:</b> ${tarefa.meli}</p>
+                <p><b>MELI / EAN:</b> ${tarefa.meli}</p>
                 <p><b>MZ:</b> ${tarefa.mz}</p>
                 <p><b>Qtd:</b> ${tarefa.qtd}</p>
             `;
@@ -2673,9 +2683,9 @@
             if (tarefa.sobrou_produto === 'Sim') {
                 let textoSobras = '';
                 if (tarefa.sobras_detalhes && tarefa.sobras_detalhes.length > 0) {
-                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI: ${s.meli} | Qtd: ${s.qtd}`).join(' | ');
+                    textoSobras = tarefa.sobras_detalhes.map(s => `MELI/EAN: ${s.meli} | Qtd: ${s.qtd}`).join(' | ');
                 } else {
-                    textoSobras = `MELI: ${tarefa.sobra_meli || '-'} | Qtd: ${tarefa.sobra_qtd || '-'}`;
+                    textoSobras = `MELI/EAN: ${tarefa.sobra_meli || '-'} | Qtd: ${tarefa.sobra_qtd || '-'}`;
                 }
                 htmlDetalhes += `<p class="text-blue-600 dark:text-blue-400 mt-1"><b>Produto Sobrando:</b> ${textoSobras}</p>`;
             }
@@ -2717,7 +2727,6 @@
 
         window.fecharModalAuditoria = (foiSalvo = false) => {
             document.getElementById('modal-auditoria').classList.add('hidden');
-            // O bloqueio permanece ativo caso não tenha sido salvo; apenas o Admin pode liberar manualmente
             currentModalId = null;
             currentModalTipo = null;
         };
@@ -3305,7 +3314,7 @@
                     htmlCasos += `
                         <div class="p-3 bg-gray-50 dark:bg-black/20 rounded-lg border border-borderGray/30 space-y-1 text-xs">
                             <div class="flex justify-between items-center border-b border-borderGray/20 pb-1 font-bold dark:text-white">
-                                <span>TOTE: ${c.tote || '-'} | MZ: ${c.mz || '-'} | MELI: ${c.meli || '-'}</span>
+                                <span>TOTE: ${c.tote || '-'} | MZ: ${c.mz || '-'} | MELI/EAN: ${c.meli || '-'}</span>
                                 <span class="text-[10px] text-blue-600 dark:text-blue-400">Qtd: ${c.qtd || '1'}</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-300 pt-1">
@@ -3420,7 +3429,7 @@
             window.registrarNaPlanilha({
                 acao: "Auditoria Packing Manual",
                 usuario: usuarioAtual || 'Anônimo',
-                detalhes: `MELI: ${meli} | Qtd: ${qtd} | TOTE: ${tote} | ID PEDIDO: ${idPedido}`
+                detalhes: `MELI/EAN: ${meli} | Qtd: ${qtd} | TOTE: ${tote} | ID PEDIDO: ${idPedido}`
             });
 
             fecharModalAuditoriaPackingManual();
@@ -3467,7 +3476,7 @@
             window.registrarNaPlanilha({
                 acao: "Lost Salvo Registrado",
                 usuario: usuarioAtual || 'Anônimo',
-                detalhes: `TOTE: ${tote} | ID PEDIDO: ${idPedido} | MELI: ${meli}`
+                detalhes: `TOTE: ${tote} | ID PEDIDO: ${idPedido} | MELI/EAN: ${meli}`
             });
 
             fecharModalLostSalvo();
@@ -3518,7 +3527,7 @@
             window.registrarNaPlanilha({
                 acao: "Lost Não Localizado",
                 usuario: usuarioAtual || 'Anônimo',
-                detalhes: `MELI: ${meli} | Qtd: ${qtd} | TOTE: ${tote} | ID Pedido: ${idPedido}`
+                detalhes: `MELI/EAN: ${meli} | Qtd: ${qtd} | TOTE: ${tote} | ID Pedido: ${idPedido}`
             });
 
             fecharModalLostNaoLocalizado();
