@@ -875,7 +875,13 @@
                     <span class="text-[10px] opacity-80">Pesquisas rápidas e edição em lote</span>
                 </div>
             </div>
-            <button onclick="fecharModalIaAdmin()" class="text-white/80 hover:text-white text-lg font-bold leading-none">&times;</button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="limparConversaIaAdmin()" title="Limpar conversa e iniciar uma nova" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Nova</span>
+                </button>
+                <button type="button" onclick="fecharModalIaAdmin()" title="Fechar janela" class="text-white/80 hover:text-white text-lg font-bold leading-none px-1">&times;</button>
+            </div>
         </div>
 
         <div id="ia-chat-mensagens" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs bg-gray-50/70 dark:bg-black/20">
@@ -964,7 +970,7 @@
             return true;
         };
 
-         // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB, HV PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
+        // VALIDAÇÃO DO CAMPO MZ (APENAS MZ, BL, RB, HV PERMITIDOS; AVISO ESPECÍFICO PARA WKS)
         window.validarMz = (inputEl) => {
             if (!inputEl) return true;
             const valor = inputEl.value.trim().toUpperCase();
@@ -3671,6 +3677,35 @@
             document.getElementById('modal-ia-admin').classList.add('hidden');
         };
 
+        window.limparConversaIaAdmin = (mostrarAviso = true) => {
+            substituicaoIaPendente = null;
+            const container = document.getElementById('ia-chat-mensagens');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="bg-white dark:bg-darkCard p-3 rounded-xl border border-borderGray/20 shadow-sm space-y-1.5">
+                    <p class="font-bold text-primaryBtn dark:text-blue-300">Olá! Como posso ajudar hoje?</p>
+                    <p class="text-gray-600 dark:text-darkText text-[11px]">Você pode me perguntar coisas como:</p>
+                    <div class="flex flex-wrap gap-1 pt-1">
+                        <button onclick="usarSugestaoIa('Quantos losts salvos foram registrados hoje?')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Losts salvos hoje?</button>
+                        <button onclick="usarSugestaoIa('Quantos registros foram erro de picking?')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Erros de picking?</button>
+                        <button onclick="usarSugestaoIa('Colaboradores registrados por SN')" class="text-[10px] px-2 py-1 rounded-full bg-blue-50 dark:bg-black/30 text-blue-700 dark:text-blue-300 hover:underline text-left">Colaboradores SN</button>
+                    </div>
+                </div>
+            `;
+
+            const input = document.getElementById('ia-input-pergunta');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (mostrarAviso) {
+                mostrarToast("Nova conversa iniciada! As alterações salvas foram mantidas.");
+            }
+        };
+
         window.usarSugestaoIa = (texto) => {
             document.getElementById('ia-input-pergunta').value = texto;
             enviarPerguntaIaAdmin();
@@ -3801,6 +3836,15 @@
             const btn = document.getElementById('ia-btn-enviar');
             const pergunta = input.value.trim();
             if (!pergunta) return;
+
+            const pergNorm = normalizarTextoIa(pergunta);
+            const pediuLimparChat = /^(limp(ar|e)|reset(ar|e)?|encerr(ar|e)|apag(ar|ue)|nov[ao])\b/.test(pergNorm) &&
+                /(conversa|chat|historico|tudo|sessao)/.test(pergNorm);
+
+            if (pediuLimparChat || pergNorm === 'nova conversa' || pergNorm === 'limpar conversa' || pergNorm === 'limpar chat') {
+                limparConversaIaAdmin(true);
+                return;
+            }
 
             input.value = '';
             adicionarBalaoIa(`<p>${pergunta}</p>`, true);
