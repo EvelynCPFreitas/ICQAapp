@@ -906,6 +906,14 @@
 
         const OPCOES_ETD = ["00:00", "04:00", "08:00", "10:00", "12:00", "14:00", "15:00", "16:00", "17:00", "20:00", "22:00"];
 
+        // FORMATADOR DE DATA LOCAL (YYYY-MM-DD) SEM CONVERSÃO PARA UTC
+        const formatarDataLocalISO = (dataObj = new Date()) => {
+            const ano = dataObj.getFullYear();
+            const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+            const dia = String(dataObj.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        };
+
         // VALIDAÇÃO DO NOME DO COLABORADOR (ACEITA MAIÚSCULO E MINÚSCULO E PADRONIZA VIA LDAP)
         window.validarNomeColaborador = (inputEl) => {
             const valor = inputEl.value.trim();
@@ -1780,7 +1788,7 @@
         };
 
         const ordenarTarefasPorPrioridadeData = (lista) => {
-            const hojeStr = new Date().toISOString().split('T')[0];
+            const hojeStr = formatarDataLocalISO(new Date());
             return lista.sort((a, b) => {
                 const dataA = a.data ? a.data.split('T')[0] : '';
                 const dataB = b.data ? b.data.split('T')[0] : '';
@@ -3550,7 +3558,7 @@
                 return;
             }
 
-            const hojeStr = new Date().toISOString().split('T')[0];
+            const hojeStr = formatarDataLocalISO(new Date());
 
             await addDoc(collection(db, "tarefas"), {
                 mz: mz,
@@ -3690,19 +3698,19 @@
 
         const filtrarTarefasPorComandoIa = (filtros = {}) => {
             const agora = new Date();
-            const hojeStr = agora.toISOString().split('T')[0];
+            const hojeStr = formatarDataLocalISO(agora);
             const ontem = new Date(agora);
             ontem.setDate(ontem.getDate() - 1);
-            const ontemStr = ontem.toISOString().split('T')[0];
+            const ontemStr = formatarDataLocalISO(ontem);
 
             return tarefasCache.filter(t => {
-                // 1. Filtro de Período
+                // 1. Filtro de Período (usando horário local, sem virar o dia às 21h)
                 if (filtros.periodo && filtros.periodo !== 'todos') {
                     const dataCriacao = t.criadoEm
                         ? (t.criadoEm.toDate ? t.criadoEm.toDate() : new Date(t.criadoEm))
                         : null;
-                    const dataTaskStr = dataCriacao
-                        ? dataCriacao.toISOString().split('T')[0]
+                    const dataTaskStr = (dataCriacao && !isNaN(dataCriacao.getTime()))
+                        ? formatarDataLocalISO(dataCriacao)
                         : (t.data ? t.data.split('T')[0] : '');
 
                     if (filtros.periodo === 'hoje' && dataTaskStr !== hojeStr) return false;
@@ -3800,7 +3808,7 @@
             btn.disabled = true;
 
             try {
-                const hojeStr = new Date().toISOString().split('T')[0];
+                const hojeStr = formatarDataLocalISO(new Date());
                 const resp = await fetch(URL_PLANILHA_LDAP, {
                     method: 'POST',
                     body: JSON.stringify({
