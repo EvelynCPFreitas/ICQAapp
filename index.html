@@ -416,11 +416,10 @@
                             <input type="radio" name="apk_culpabilidade" value="Inconclusivo"> 
                             <span>Inconclusivo</span>
                         </label>
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="apk_culpabilidade" value="Outros" id="apk_radio_outros"> 
-                            <span class="text-sm shrink-0">Outros:</span> 
-                            <input type="text" id="apk_outro_texto" placeholder="Escreva..." class="p-1 text-xs border rounded dark:bg-black/20 dark:text-white flex-1 border-borderGray">
-                        </div>
+                        <label class="flex items-center gap-2 text-sm cursor-pointer">
+                            <input type="radio" name="apk_culpabilidade" value="Backlog"> 
+                            <span>Backlog</span>
+                        </label>
                     </div>
                 </div>
 
@@ -472,11 +471,7 @@
                             <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="culpabilidade_picking" value="Meli divergente"> Meli divergente</label>
                             <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="culpabilidade_picking" value="Picking Massivo"> Picking Massivo</label>
                             <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="culpabilidade_picking" value="Deixado no endereço / Encontrado na bin"> Deixado no endereço / Encontrado na bin</label>
-                            <div class="flex items-center gap-2">
-                                <input type="radio" name="culpabilidade_picking" value="Outros" id="radio_outros_picking"> 
-                                <span class="text-sm">Outros:</span> 
-                                <input type="text" id="picking_outro_texto" placeholder="Escreva..." class="p-1 text-xs border rounded dark:bg-black/20 dark:text-white flex-1 border-borderGray">
-                            </div>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="culpabilidade_picking" value="Kit desmembrado"> Kit desmembrado</label>
                         </div>
                     </div>
                     <div>
@@ -520,11 +515,10 @@
                                 <input type="radio" name="culpabilidade_packing" value="Inconclusivo"> 
                                 <span>Inconclusivo</span>
                             </label>
-                            <div class="flex items-center gap-2">
-                                <input type="radio" name="culpabilidade_packing" value="Outros" id="radio_outros_packing"> 
-                                <span class="text-sm shrink-0">Outros:</span> 
-                                <input type="text" id="packing_outro_texto" placeholder="Escreva..." class="p-1 text-xs border rounded dark:bg-black/20 dark:text-white flex-1 border-borderGray">
-                            </div>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                <input type="radio" name="culpabilidade_packing" value="Backlog"> 
+                                <span>Backlog</span>
+                            </label>
                         </div>
                     </div>
 
@@ -1035,15 +1029,31 @@
         // =========================================================================
         const CONFIG_PORTAL = {
             tempoInatividadeHoras: 2,
+            tempoBloqueioAuditoriaHoras: 1,
             opcoesEtd: ["00:00", "04:00", "08:00", "10:00", "12:00", "14:00", "15:00", "16:00", "17:00", "20:00", "22:00"],
             prefixosMzPermitidos: ["MZ", "BL", "RB", "HV"],
             padraoMeli: /^[A-Z]{4}[0-9]{5}$/,
             padraoEan: /^[0-9]{8,13}$/,
             termosColaboradorBloqueados: ["sn", "sem nome", "sem"],
-            versaoApp: "2026.12.14-avisos"
+            opcoesCulpabilidadePicking: [
+                "Meli divergente",
+                "Picking Massivo",
+                "Deixado no endereço / Encontrado na bin",
+                "Kit desmembrado"
+            ],
+            opcoesCulpabilidadePacking: [
+                "Tote finalizada pela bancada com produto",
+                "Troca de etiqueta ou produto (inversão de pedido)",
+                "Packing não bipou todas as unidades",
+                "Inversão de tote",
+                "Inconclusivo",
+                "Backlog"
+            ],
+            versaoApp: "2026.12.14-bloqueio-1h"
         };
 
         const OPCOES_ETD = CONFIG_PORTAL.opcoesEtd;
+        const TEMPO_BLOQUEIO_AUDITORIA_MS = CONFIG_PORTAL.tempoBloqueioAuditoriaHoras * 60 * 60 * 1000;
 
         // FORMATADOR DE DATA LOCAL (YYYY-MM-DD) SEM CONVERSÃO PARA UTC
         const formatarDataLocalISO = (dataObj = new Date()) => {
@@ -1393,7 +1403,6 @@
 
         // =========================================================================
         // SISTEMA DE AVISOS EM 2 ETAPAS + CONFIRMAÇÃO "OK" + NOTIFICAÇÃO À ADMIN
-        // (REGRAS, CONFIGURAÇÕES, ROTINAS E ATUALIZAÇÕES DO APP)
         // =========================================================================
         let avisosPendentesCache = [];
         let avisosAtivosCache = [];
@@ -1405,8 +1414,6 @@
             return usuarioAtual.trim().toLowerCase();
         };
 
-        // Propõe um rascunho de aviso para a Admin revisar/editar antes de enviar aos usuários.
-        // somentAdmin = true -> NÃO gera aviso para os demais usuários.
         window.proporAvisoUsuarios = async ({ titulo, mensagem, categoria = 'atualizacao', somentAdmin = false }) => {
             if (somentAdmin) return null;
             if (!titulo || !mensagem) return null;
@@ -1415,7 +1422,7 @@
                 const ref = await addDoc(collection(db, "avisos_pendentes"), {
                     titulo: titulo.trim(),
                     mensagem: mensagem.trim(),
-                    categoria: categoria, // "regra" | "configuracao" | "rotina" | "atualizacao"
+                    categoria: categoria,
                     versaoApp: CONFIG_PORTAL.versaoApp,
                     criadoPor: usuarioAtual || 'Sistema',
                     criadoEm: new Date()
@@ -1427,14 +1434,15 @@
             }
         };
 
-        // Detecta automaticamente mudanças em regras, configurações, rotinas ou versão do app
-        // e sugere rascunho para a Admin aprovar/editar (sem disparar para funções exclusivas da Admin).
         const monitorarMudancasRegrasConfigRotinas = async () => {
             const assinaturaAtual = JSON.stringify({
                 tempoInatividadeHoras: CONFIG_PORTAL.tempoInatividadeHoras,
+                tempoBloqueioAuditoriaHoras: CONFIG_PORTAL.tempoBloqueioAuditoriaHoras,
                 opcoesEtd: CONFIG_PORTAL.opcoesEtd,
                 prefixosMzPermitidos: CONFIG_PORTAL.prefixosMzPermitidos,
                 termosColaboradorBloqueados: CONFIG_PORTAL.termosColaboradorBloqueados,
+                opcoesCulpabilidadePicking: CONFIG_PORTAL.opcoesCulpabilidadePicking,
+                opcoesCulpabilidadePacking: CONFIG_PORTAL.opcoesCulpabilidadePacking,
                 versaoApp: CONFIG_PORTAL.versaoApp
             });
 
@@ -1452,6 +1460,15 @@
                 if (prev.versaoApp !== CONFIG_PORTAL.versaoApp) {
                     diferencas.push(`Atualização do aplicativo (versão ${CONFIG_PORTAL.versaoApp}).`);
                 }
+                if (prev.tempoBloqueioAuditoriaHoras !== CONFIG_PORTAL.tempoBloqueioAuditoriaHoras) {
+                    diferencas.push(`Bloqueio de auditoria passa a liberar automaticamente após ${CONFIG_PORTAL.tempoBloqueioAuditoriaHoras}h.`);
+                }
+                if (JSON.stringify(prev.opcoesCulpabilidadePicking) !== JSON.stringify(CONFIG_PORTAL.opcoesCulpabilidadePicking)) {
+                    diferencas.push(`Opções de culpabilidade na Auditoria Picking atualizadas para: ${CONFIG_PORTAL.opcoesCulpabilidadePicking.join(", ")}.`);
+                }
+                if (JSON.stringify(prev.opcoesCulpabilidadePacking) !== JSON.stringify(CONFIG_PORTAL.opcoesCulpabilidadePacking)) {
+                    diferencas.push(`Opções de culpabilidade na Auditoria Packing atualizadas para: ${CONFIG_PORTAL.opcoesCulpabilidadePacking.join(", ")}.`);
+                }
                 if (JSON.stringify(prev.prefixosMzPermitidos) !== JSON.stringify(CONFIG_PORTAL.prefixosMzPermitidos)) {
                     diferencas.push(`Regra de MZ atualizada para prefixos: ${CONFIG_PORTAL.prefixosMzPermitidos.join(", ")}.`);
                 }
@@ -1465,11 +1482,13 @@
                     diferencas.push(`Rotina de validação de colaborador atualizada.`);
                 }
 
-                await window.proporAvisoUsuarios({
-                    titulo: "Mudanças em Regras, Configurações e Rotinas",
-                    categoria: "rotina",
-                    mensagem: diferencas.join("\n• ").replace(/^/, "• ")
-                });
+                if (diferencas.length > 0) {
+                    await window.proporAvisoUsuarios({
+                        titulo: "Mudanças em Regras, Configurações e Rotinas",
+                        categoria: "rotina",
+                        mensagem: diferencas.join("\n• ").replace(/^/, "• ")
+                    });
+                }
             }
         };
 
@@ -2629,19 +2648,13 @@
 
             const opcoesPicking = [
                 "Sem divergência",
-                "Meli divergente",
-                "Picking Massivo",
-                "Deixado no endereço / Encontrado na bin",
+                ...CONFIG_PORTAL.opcoesCulpabilidadePicking,
                 "Aguardando"
             ];
 
             const opcoesPacking = [
                 "Sem divergência",
-                "Tote finalizada pela bancada com produto",
-                "Troca de etiqueta ou produto (inversão de pedido)",
-                "Packing não bipou todas as unidades",
-                "Inversão de tote",
-                "Inconclusivo",
+                ...CONFIG_PORTAL.opcoesCulpabilidadePacking,
                 "Aguardando"
             ];
 
@@ -2826,7 +2839,43 @@
             }
         };
 
-        // LIBERAÇÃO DE BLOQUEIO EXCLUSIVA PARA ADMIN
+        // =========================================================================
+        // CONTROLE DE BLOQUEIO DE AUDITORIA (EXPIRAÇÃO AUTOMÁTICA APÓS 1 HORA)
+        // =========================================================================
+        const obterDataBloqueioAuditoria = (tarefa) => {
+            if (!tarefa?.auditandoDesde) return null;
+            const d = tarefa.auditandoDesde.toDate
+                ? tarefa.auditandoDesde.toDate()
+                : new Date(tarefa.auditandoDesde);
+            return isNaN(d.getTime()) ? null : d;
+        };
+
+        const bloqueioAuditoriaExpirado = (tarefa) => {
+            if (!tarefa?.auditandoPor) return false;
+            const inicio = obterDataBloqueioAuditoria(tarefa);
+            if (!inicio) return false;
+            return (Date.now() - inicio.getTime()) >= TEMPO_BLOQUEIO_AUDITORIA_MS;
+        };
+
+        const temBloqueioAtivo = (tarefa) => {
+            return Boolean(tarefa?.auditandoPor && !bloqueioAuditoriaExpirado(tarefa));
+        };
+
+        const liberarBloqueiosExpiradosAutomaticamente = async () => {
+            const expiradas = tarefasCache.filter(t => bloqueioAuditoriaExpirado(t));
+            if (expiradas.length === 0) return;
+
+            for (const t of expiradas) {
+                t.auditandoPor = null;
+                t.auditandoDesde = null;
+                updateDoc(doc(db, "tarefas", t.id), {
+                    auditandoPor: null,
+                    auditandoDesde: null
+                }).catch(err => console.error("Erro ao liberar bloqueio expirado:", err));
+            }
+        };
+
+        // LIBERAÇÃO MANUAL DE BLOQUEIO EXCLUSIVA PARA ADMIN
         window.liberarBloqueioAuditoria = async (id) => {
             if (!SOU_ADMIN) {
                 mostrarToast("Apenas administradores podem liberar registros bloqueados.");
@@ -2834,7 +2883,8 @@
             }
             try {
                 await updateDoc(doc(db, "tarefas", id), {
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
                 mostrarToast("Bloqueio liberado com sucesso!");
             } catch (err) {
@@ -2844,6 +2894,7 @@
         };
 
         window.renderizarAuditoriaPicking = () => {
+            liberarBloqueiosExpiradosAutomaticamente();
             const container = document.getElementById('lista-auditoria-picking');
             if (!container) return;
             container.innerHTML = "";
@@ -2870,7 +2921,8 @@
                     </div>`;
                 }
 
-                const emAuditoriaPorOutro = Boolean(d.auditandoPor && d.auditandoPor !== usuarioAtual);
+                const bloqueioAtivo = temBloqueioAtivo(d);
+                const emAuditoriaPorOutro = Boolean(bloqueioAtivo && d.auditandoPor !== usuarioAtual);
                 const bloqueadoParaMim = emAuditoriaPorOutro && !SOU_ADMIN;
 
                 const avisoAuditandoHTML = emAuditoriaPorOutro
@@ -2879,7 +2931,7 @@
                        </span>`
                     : '';
 
-                const btnLiberarAdminHTML = (SOU_ADMIN && d.auditandoPor)
+                const btnLiberarAdminHTML = (SOU_ADMIN && bloqueioAtivo)
                     ? `<button type="button" onclick="liberarBloqueioAuditoria('${d.id}')" title="Liberar registro para outros usuários" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold shrink-0 flex items-center gap-1">
                         <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Liberar
                        </button>`
@@ -2911,6 +2963,7 @@
         };
 
         window.renderizarAuditoriaPacking = () => {
+            liberarBloqueiosExpiradosAutomaticamente();
             const container = document.getElementById('lista-auditoria-packing');
             if (!container) return;
             container.innerHTML = "";
@@ -2924,7 +2977,8 @@
                 const card = document.createElement('div');
                 card.className = "bg-lightCard dark:bg-darkCard p-4 rounded border border-borderGray/30 shadow-sm flex justify-between items-center dark:text-white";
                 
-                const emAuditoriaPorOutro = Boolean(d.auditandoPor && d.auditandoPor !== usuarioAtual);
+                const bloqueioAtivo = temBloqueioAtivo(d);
+                const emAuditoriaPorOutro = Boolean(bloqueioAtivo && d.auditandoPor !== usuarioAtual);
                 const bloqueadoParaMim = emAuditoriaPorOutro && !SOU_ADMIN;
 
                 const avisoAuditandoHTML = emAuditoriaPorOutro
@@ -2933,7 +2987,7 @@
                        </span>`
                     : '';
 
-                const btnLiberarAdminHTML = (SOU_ADMIN && d.auditandoPor)
+                const btnLiberarAdminHTML = (SOU_ADMIN && bloqueioAtivo)
                     ? `<button type="button" onclick="liberarBloqueioAuditoria('${d.id}')" title="Liberar registro para outros usuários" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold shrink-0 flex items-center gap-1">
                         <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Liberar
                        </button>`
@@ -3229,10 +3283,12 @@
         };
 
         window.abrirModalAuditoria = async (id, tipo) => {
+            await liberarBloqueiosExpiradosAutomaticamente();
             const tarefa = tarefasCache.find(t => t.id === id);
             if (!tarefa) return;
 
-            if (tarefa.auditandoPor && tarefa.auditandoPor !== usuarioAtual && !SOU_ADMIN) {
+            const bloqueioAtivo = temBloqueioAtivo(tarefa);
+            if (bloqueioAtivo && tarefa.auditandoPor !== usuarioAtual && !SOU_ADMIN) {
                 mostrarToast(`Este caso está bloqueado pois está sendo auditado por ${tarefa.auditandoPor}.`);
                 renderizarTudo();
                 return;
@@ -3241,10 +3297,11 @@
             currentModalId = id;
             currentModalTipo = tipo;
 
-            if (usuarioAtual && (!tarefa.auditandoPor || tarefa.auditandoPor === usuarioAtual)) {
+            if (usuarioAtual && (!bloqueioAtivo || tarefa.auditandoPor === usuarioAtual)) {
                 try {
                     await updateDoc(doc(db, "tarefas", id), {
-                        auditandoPor: usuarioAtual
+                        auditandoPor: usuarioAtual,
+                        auditandoDesde: new Date()
                     });
                 } catch (err) {
                     console.error("Erro ao bloquear registro para auditoria:", err);
@@ -3278,7 +3335,6 @@
                 document.querySelectorAll('input[name="fisico_sistemico"]').forEach(el => el.checked = false);
                 document.querySelectorAll('input[name="culpabilidade_picking"]').forEach(el => el.checked = false);
                 
-                if(document.getElementById('picking_outro_texto')) document.getElementById('picking_outro_texto').value = '';
                 if(document.getElementById('picking_colaborador')) document.getElementById('picking_colaborador').value = '';
                 if(document.getElementById('picking_tl')) document.getElementById('picking_tl').value = '';
                 if(document.getElementById('picking_observacao')) document.getElementById('picking_observacao').value = '';
@@ -3293,7 +3349,6 @@
                 
                 const radioDefault = document.querySelector('input[name="culpabilidade_packing"][value="Tote finalizada pela bancada com produto"]');
                 if(radioDefault) radioDefault.checked = true;
-                if(document.getElementById('packing_outro_texto')) document.getElementById('packing_outro_texto').value = '';
                 if(document.getElementById('packing_colaborador')) document.getElementById('packing_colaborador').value = '';
                 if(document.getElementById('packing_tl')) document.getElementById('packing_tl').value = '';
                 if(document.getElementById('packing_observacao')) document.getElementById('packing_observacao').value = '';
@@ -3337,7 +3392,8 @@
                     auditadoPickingPor: usuarioAtual,
                     auditadoPickingEm: new Date(),
                     auditadoPor: usuarioAtual,
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
                 mostrarToast("Picking conferido sem divergência! Encaminhado para Auditoria Packing.");
             }
@@ -3349,9 +3405,11 @@
             const colaborador = colaboradorInput.value.trim();
 
             const culpabilidadeEl = document.querySelector('input[name="culpabilidade_picking"]:checked');
-            const ehOutros = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
-            let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
-            if (ehOutros) culpabilidade = document.getElementById('picking_outro_texto').value.trim();
+            const culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
+            if (!culpabilidade) {
+                mostrarToast("Selecione uma culpabilidade.");
+                return;
+            }
 
             const tl = document.getElementById('picking_tl').value;
             const observacao = document.getElementById('picking_observacao').value;
@@ -3370,20 +3428,9 @@
                     auditadoPickingPor: usuarioAtual,
                     auditadoPickingEm: new Date(),
                     auditadoPor: usuarioAtual,
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
-
-                if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
-                    await window.registrarNotificacaoOutros(
-                        idAlvo,
-                        tarefa?.tote,
-                        tarefa?.mz,
-                        tarefa?.meli,
-                        "Auditoria Picking",
-                        culpabilidade
-                    );
-                }
 
                 window.registrarNaPlanilha({
                     comportamento: "Salvar Auditoria Picking Divergência",
@@ -3402,9 +3449,11 @@
             const colaborador = colaboradorInput.value.trim();
 
             const culpabilidadeEl = document.querySelector('input[name="culpabilidade_packing"]:checked');
-            const ehOutros = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
-            let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
-            if (ehOutros) culpabilidade = document.getElementById('packing_outro_texto').value.trim();
+            const culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
+            if (!culpabilidade) {
+                mostrarToast("Selecione uma culpabilidade.");
+                return;
+            }
             
             const tl = document.getElementById('packing_tl').value;
             const observacao = document.getElementById('packing_observacao').value;
@@ -3420,20 +3469,9 @@
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
                     auditadoPor: usuarioAtual,
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
-
-                if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
-                    await window.registrarNotificacaoOutros(
-                        idAlvo,
-                        tarefa?.tote,
-                        tarefa?.mz,
-                        tarefa?.meli,
-                        "Auditoria Packing",
-                        culpabilidade
-                    );
-                }
 
                 window.registrarNaPlanilha({
                     comportamento: "Salvar Auditoria Packing",
@@ -3454,9 +3492,7 @@
             if(currentModalId) {
                 const idAlvo = currentModalId;
                 const culpabilidadeEl = document.querySelector('input[name="culpabilidade_packing"]:checked');
-                const ehOutros = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
-                let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
-                if (ehOutros) culpabilidade = document.getElementById('packing_outro_texto').value.trim();
+                const culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
                 
                 const tl = document.getElementById('packing_tl').value;
                 const observacao = document.getElementById('packing_observacao').value;
@@ -3470,20 +3506,9 @@
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
                     auditadoPor: usuarioAtual,
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
-
-                if (ehOutros) {
-                    const tarefa = tarefasCache.find(t => t.id === idAlvo);
-                    await window.registrarNotificacaoOutros(
-                        idAlvo,
-                        tarefa?.tote,
-                        tarefa?.mz,
-                        tarefa?.meli,
-                        "Packing -> Lost Salvo",
-                        culpabilidade
-                    );
-                }
 
                 window.registrarNaPlanilha({
                     acao: "Movido para Lost Salvo via Packing",
@@ -3524,9 +3549,7 @@
             if (currentModalId) {
                 const idAlvo = currentModalId;
                 const culpabilidadeEl = document.querySelector('input[name="culpabilidade_packing"]:checked');
-                const ehOutrosCulp = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
-                let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
-                if (ehOutrosCulp) culpabilidade = document.getElementById('packing_outro_texto').value.trim();
+                const culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
 
                 const altEl = document.querySelector('input[name="ls_packing_alt"]:checked');
                 const ehOutrosAlt = altEl && altEl.value === 'Outro';
@@ -3546,19 +3569,19 @@
                     auditadoPackingPor: usuarioAtual,
                     auditadoPackingEm: new Date(),
                     auditadoPor: usuarioAtual,
-                    auditandoPor: null
+                    auditandoPor: null,
+                    auditandoDesde: null
                 });
 
-                if (ehOutrosCulp || ehOutrosAlt) {
+                if (ehOutrosAlt) {
                     const tarefa = tarefasCache.find(t => t.id === idAlvo);
-                    const texto = ehOutrosCulp ? culpabilidade : alternativa;
                     await window.registrarNotificacaoOutros(
                         idAlvo,
                         tarefa?.tote,
                         tarefa?.mz,
                         tarefa?.meli,
                         "Packing -> Lost Salvo",
-                        texto
+                        alternativa
                     );
                 }
 
@@ -3665,7 +3688,8 @@
                     t.auditadoPackingPor || 
                     res === "Tote finalizada pela bancada com produto" || 
                     res === "Troca de etiqueta ou produto (inversão de pedido)" || 
-                    res === "Packing não bipou todas as unidades"
+                    res === "Packing não bipou todas as unidades" ||
+                    res === "Backlog"
                 ) {
                     totalPacking++;
                 } 
@@ -3674,7 +3698,8 @@
                     t.status_fisico === 'Nao' || 
                     resPicking === "Meli divergente" || 
                     resPicking === "Picking Massivo" || 
-                    resPicking === "Deixado no endereço / Encontrado na bin"
+                    resPicking === "Deixado no endereço / Encontrado na bin" ||
+                    resPicking === "Kit desmembrado"
                 ) {
                     totalPicking++;
                 }
@@ -3967,16 +3992,18 @@
             const colaborador = colaboradorInput.value.trim();
 
             const culpabilidadeEl = document.querySelector('input[name="apk_culpabilidade"]:checked');
-            const ehOutros = culpabilidadeEl && culpabilidadeEl.value === 'Outros';
-            let culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
-            if (ehOutros) culpabilidade = document.getElementById('apk_outro_texto').value.trim();
+            const culpabilidade = culpabilidadeEl ? culpabilidadeEl.value : '';
+            if (!culpabilidade) {
+                mostrarToast("Selecione uma culpabilidade.");
+                return;
+            }
 
             const meli = inputMeli.value.trim();
             const qtd = document.getElementById('apk_qtd').value;
             const tote = document.getElementById('apk_tote').value;
             const idPedido = document.getElementById('apk_id_pedido').value;
 
-            const docRef = await addDoc(collection(db, "tarefas"), {
+            await addDoc(collection(db, "tarefas"), {
                 tote: tote,
                 meli: meli,
                 id_pedido: idPedido,
@@ -3994,17 +4021,6 @@
                 adicionadoPackingManual: true,
                 criadoEm: new Date()
             });
-
-            if (ehOutros) {
-                await window.registrarNotificacaoOutros(
-                    docRef.id,
-                    tote,
-                    '-',
-                    meli,
-                    "Auditoria Packing Manual",
-                    culpabilidade
-                );
-            }
 
             window.registrarNaPlanilha({
                 acao: "Auditoria Packing Manual",
@@ -4342,7 +4358,7 @@
                     const ehErroPicking =
                         resNorm === 'inversao de tote' ||
                         t.status_fisico === 'Nao' ||
-                        ['meli divergente', 'picking massivo', 'deixado no endereco / encontrado na bin'].includes(resPickingNorm);
+                        ['meli divergente', 'picking massivo', 'deixado no endereco / encontrado na bin', 'kit desmembrado'].includes(resPickingNorm);
 
                     const ehErroPacking =
                         !ehSemDivOuAguardando &&
@@ -4350,7 +4366,7 @@
                         t.status_fisico !== 'Nao' &&
                         (t.adicionadoPackingManual ||
                          t.auditadoPackingPor ||
-                         ['tote finalizada pela bancada com produto', 'troca de etiqueta ou produto (inversao de pedido)', 'packing nao bipou todas as unidades'].includes(resNorm));
+                         ['tote finalizada pela bancada com produto', 'troca de etiqueta ou produto (inversao de pedido)', 'packing nao bipou todas as unidades', 'backlog'].includes(resNorm));
 
                     if (filtros.tipoErro === 'picking' && !ehErroPicking) return false;
                     if (filtros.tipoErro === 'packing' && !ehErroPacking) return false;
@@ -4589,6 +4605,16 @@
         window.carregarBaseLdap();
         window.verificarSessaoLogin();
         monitorarMudancasRegrasConfigRotinas();
+
+        // Verifica periodicamente (a cada 60s) se algum bloqueio de auditoria completou 1 hora
+        setInterval(() => {
+            if (tarefasCache.length > 0) {
+                liberarBloqueiosExpiradosAutomaticamente().then(() => {
+                    renderizarAuditoriaPicking();
+                    renderizarAuditoriaPacking();
+                });
+            }
+        }, 60 * 1000);
 
     </script>
 </body>
